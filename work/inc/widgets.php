@@ -1,22 +1,25 @@
 <?php
-// We don't want to allow direct access to this
-defined('ABSPATH') OR die('No direct script access allowed');
 
-trait GYOTWIT_Widgets {
+// We don't want to allow direct access to this
+defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+
+trait KP_TF_Widgets {
 
     // add our widgets
-    private function gyotwit_add_widgets( ) {
-        register_widget( 'GYOTWIT_Feed_Widget' );
+    private function kp_tf_add_widgets( ) {
+
+        // register our widget
+        register_widget( 'KP_TF_Feed_Widget' );
     }
 
 }
 
 // build our feed widget
-class GYOTWIT_Feed_Widget extends WP_Widget {
+class KP_TF_Feed_Widget extends WP_Widget {
 
     // register our widget
     function __construct( ) {
-		parent::__construct( 'gyotwit_feed_widget',
+		parent::__construct( 'KP_TF_Feed_Widget',
 							'Twitter Feed',
 							array( 'description' => "Displays your Twitter Feed.  Configure your feed in the settings." ) );
 	}
@@ -70,32 +73,35 @@ class GYOTWIT_Feed_Widget extends WP_Widget {
 
     // get our actual feed for display
     function get_feed( $_posts ) {
-        // get the feed option
-        $_opts = get_option( 'gyotwit_option_name' );
-        $_show_profile = filter_var( ( $_opts['gyotwit_show_profile'] ) ?? true, FILTER_VALIDATE_BOOLEAN );
-        $_show_avatar = filter_var( ( $_opts['gyotwit_show_avatar'] ) ?? true, FILTER_VALIDATE_BOOLEAN );
-        $_process_links = filter_var( ( $_opts['gyotwit_process_links'] ) ?? true, FILTER_VALIDATE_BOOLEAN );
+
+        // get the feed options
+        $_opts = get_option( 'kp_tf_option_name' );
+        $_show_profile = filter_var( ( $_opts['kp_tf_show_profile'] ) ?? true, FILTER_VALIDATE_BOOLEAN );
+        $_show_avatar = filter_var( ( $_opts['kp_tf_show_avatar'] ) ?? true, FILTER_VALIDATE_BOOLEAN );
+        $_process_links = filter_var( ( $_opts['kp_tf_process_links'] ) ?? true, FILTER_VALIDATE_BOOLEAN );
 
         // setup our class to pull what we'll need
         $_args = array(
-            'consumer_key' => ( $_opts['gyotwit_consumer_key'] ) ?? null,
-            'consumer_secret' => ( $_opts['gyotwit_consumer_secret'] ) ?? null,
-            'access_token' => ( $_opts['gyotwit_access_token'] ) ?? null,
-            'access_key' => ( $_opts['gyotwit_access_secret'] ) ?? null,
-            'profile' => ( $_opts['gyotwit_account'] ) ?? 'getyou_online',
-            'post_count' => ( $_posts) ?? ( $_opts['gyotwit_post_count'] ),
-            'should_cache' => ( $_opts['gyotwit_cache_feed'] ) ?? true,
-            'cache_period' => ( $_opts['gyotwit_cache_period'] ) ?? 7200,
+            'consumer_key' => ( $_opts['kp_tf_consumer_key'] ) ?? null,
+            'consumer_secret' => ( $_opts['kp_tf_consumer_secret'] ) ?? null,
+            'access_token' => ( $_opts['kp_tf_access_token'] ) ?? null,
+            'access_key' => ( $_opts['kp_tf_access_secret'] ) ?? null,
+            'profile' => ( $_opts['kp_tf_account'] ) ?? 'getyou_online',
+            'post_count' => ( $_posts) ?? ( $_opts['kp_tf_post_count'] ),
+            'should_cache' => ( $_opts['kp_tf_cache_feed'] ) ?? true,
+            'cache_period' => ( $_opts['kp_tf_cache_period'] ) ?? 7200,
         );
 
         // fire up our class
-        $_feed = new GYO_Twitter( $_args );
+        $_feed = new KP_TF_Twitter( $_args );
 
         // pull in the feed:
         $_tl = $_feed -> get_the_feed( );
 
         // loop our feed, and pull what we need
         for ( $i = 0; $i < $_posts; ++ $i ) {
+
+            // setup some variables
             $name = $_tl[$i]['user']['name'];
             $date = $_tl[$i]['created_at'];
             $text = $_tl[$i]['text'];
@@ -112,7 +118,7 @@ class GYOTWIT_Feed_Widget extends WP_Widget {
                         <div class="unit-body">
                             <div class="twitter-feed-name">
                                 <?php if( $_show_profile ) { ?>
-                                    <h5 data-user_name="text"><a href="https://twitter.com/<?php echo $_opts['gyotwit_account']; ?>" target="_blank"><?php echo $name; ?></a></h5>
+                                    <h5 data-user_name="text"><a href="https://twitter.com/<?php echo $_opts['kp_tf_account']; ?>" target="_blank"><?php echo $name; ?></a></h5>
                                 <?php } ?>
                                 <time data-date="text" data-datetime="datetime" datetime="<?php echo $date; ?>">
                                     <?php echo $_feed -> format_post_date( $date ); ?>
@@ -133,6 +139,8 @@ class GYOTWIT_Feed_Widget extends WP_Widget {
             </div>
             <?php
         }
+
+        // clean up
         unset( $_tl );
 
     }

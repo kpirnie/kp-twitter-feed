@@ -5,7 +5,7 @@ jQuery( document ).ready( function ( $ ) {
 				text: 'Twitter Feed',
 				icon: false,
 				onclick: function() {
-						ed.insertContent('[twitter_feed howmany=2 account="" process_links="" show_avatar="" show_profile=""]');
+						ed.insertContent('[kp_twitter_feed howmany=2 account="" process_links="" show_avatar="" show_profile=""]');
 					}
 			});
 		},
