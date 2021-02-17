@@ -31,30 +31,58 @@ foreach ( scandir( KPTF_PATH . '/work/inc' ) as $filename ) {
 // if this plugin is installed and active
 if( in_array( KPTF_DIRNAME . '/' . KPTF_FILENAME, apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
 
+	// fire up the admin
+	add_action( 'admin_init', function( ) {
+
+		// fire up the admin
+		$_admin = new KP_TF_Settings( );
+
+		// add our settings page
+		$_admin -> kp_tf_init_settings( );
+
+	}, PHP_INT_MAX );
+
+	// hook into the admin menu
+	add_action( 'admin_menu', function( ) {
+
+		// fire up the admin
+		$_admin = new KP_TF_Settings( );
+
+		// add in the menu page
+		$_admin -> kp_tf_add_menu( );
+
+	}, PHP_INT_MAX );
+
+
+	// fire up the rest
+	add_action( 'init', function( ) {
+
+	}, PHP_INT_MAX );
+
 }
 
 // Fire Us Up
 add_action('init', function( ) {
 
-	new class {
-		Use KP_TF_Editor, KP_TF_Shortcodes, KP_TF_Settings, KP_TF_Widgets;
+	//new class {
+	//	Use KP_TF_Editor, KP_TF_Shortcodes, KP_TF_Settings, KP_TF_Widgets;
 		
-		public function __construct ( ) {
+	//	public function __construct ( ) {
 
 			// Add our editor buttons
-			$this -> kp_tf_add_editor_buttons( );
+	//		$this -> kp_tf_add_editor_buttons( );
 
 			// Add our Shortcode
-			$this -> kp_tf_add_shortcodes( );
+	//		$this -> kp_tf_add_shortcodes( );
 
 			// Add our Javascripts
-			$this -> kp_tf_add_settings( );
+	//		$this -> kp_tf_add_settings( );
 
 			// Add our widget
-			$this -> kp_tf_add_widgets( );
+	//		$this -> kp_tf_add_widgets( );
 
-		}
+	//	}
 		
-	};
+	//};
 
 }, 0);

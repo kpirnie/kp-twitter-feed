@@ -3,132 +3,115 @@
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait KP_TF_Settings {
+class KP_TF_Settings {
 	
 	private $kp_tf_options;
 	
-	private function kp_tf_add_settings( ) {
+	// add a link to the settings menu page
+	public function kp_tf_add_menu( ) {
 
-		// Initialize our settings
-		$this -> kp_tf_init_settings( );
+		// add our settings page
+		add_submenu_page( 'options-general.php', 
+			__( 'Twitter Feed Settings' ), 
+			__( 'KP Twitter Feed' ), 
+			'manage_options', 
+			'kp_tf_settings',
+			array( $this, 'kp_tf_create_settings_page' ) ); 
 
-		// Add in the menu link for the settings
-		$this -> kp_tf_add_menu( );
 	}
 	
 	// initialize and create our settings
-	protected function kp_tf_init_settings( ) {
+	public function kp_tf_init_settings( ) {
 
-		// hook into our admin initialization
-		add_action( 'admin_init', function( ) {
-
-			// register our settings!
-			register_setting(
-				'kp_tf_option_group', // option_group
-				'kp_tf_option_name', // option_name
-				array( $this, 'kp_tf_sanitize' ) // sanitize_callback
-			);
-			add_settings_section(
-				'kp_tf_setting_section', // id
-				'', // title
-				function( ) { return false; }, // callback
-				'kp_tf_admin' // page
-			);
-			add_settings_field(
-				'kp_tf_consumer_key', // id
-				'Consumer Key', // title
-				array( $this, 'kp_tf_consumer_key_callback' ), // callback
-				'kp_tf_admin', // page
-				'kp_tf_setting_section' // section
-			);
-			add_settings_field(
-				'kp_tf_consumer_secret', // id
-				'Consumer Secret', // title
-				array( $this, 'kp_tf_consumer_secret_callback' ), // callback
-				'kp_tf_admin', // page
-				'kp_tf_setting_section' // section
-			);
-			add_settings_field(
-				'kp_tf_access_token', // id
-				'Access Token', // title
-				array( $this, 'kp_tf_access_token_callback' ), // callback
-				'kp_tf_admin', // page
-				'kp_tf_setting_section' // section
-			);
-			add_settings_field(
-				'kp_tf_access_secret', // id
-				'Access Token Secret', // title
-				array( $this, 'kp_tf_access_secret_callback' ), // callback
-				'kp_tf_admin', // page
-				'kp_tf_setting_section' // section
-			);
-			add_settings_field(
-				'kp_tf_account', // id
-				'Default Account?', // title
-				array( $this, 'kp_tf_account_callback' ), // callback
-				'kp_tf_admin', // page
-				'kp_tf_setting_section' // section
-			);
-			add_settings_field(
-				'kp_tf_post_count', // id
-				'Default Post Count', // title
-				array( $this, 'kp_tf_post_count_callback' ), // callback
-				'kp_tf_admin', // page
-				'kp_tf_setting_section' // section
-			);
-			add_settings_field(
-				'kp_tf_process_links', // id
-				'Process the Twitter specific links?', // title
-				array( $this, 'kp_tf_process_links_callback' ), // callback
-				'kp_tf_admin', // page
-				'kp_tf_setting_section' // section
-			);
-			add_settings_field(
-				'kp_tf_show_avatar', // id
-				'Show the account avatar?', // title
-				array( $this, 'kp_tf_show_avatar_callback' ), // callback
-				'kp_tf_admin', // page
-				'kp_tf_setting_section' // section
-			);
-			add_settings_field(
-				'kp_tf_show_profile', // id
-				'Show the profile link?', // title
-				array( $this, 'kp_tf_show_profile_callback' ), // callback
-				'kp_tf_admin', // page
-				'kp_tf_setting_section' // section
-			);
-			add_settings_field(
-				'kp_tf_cache_feed', // id
-				'Should we cache the feed?', // title
-				array( $this, 'kp_tf_cache_feed_callback' ), // callback
-				'kp_tf_admin', // page
-				'kp_tf_setting_section' // section
-			);
-			add_settings_field(
-				'kp_tf_cache_period', // id
-				'How long should we cache the feed for?', // title
-				array( $this, 'kp_tf_cache_period_callback' ), // callback
-				'kp_tf_admin', // page
-				'kp_tf_setting_section' // section
-			);
-
-		} );
-	}
-	
-	// add a link to the settings menu page
-	protected function kp_tf_add_menu( ) {
-
-		// hook into the admin menu action
-		add_action( 'admin_menu', function( ) {
-
-			// add our settings page
-			add_submenu_page( 'options-general.php', 
-				__( 'Twitter Feed Settings' ), 
-				__( 'KP Twitter Feed' ), 
-				'manage_options', 
-				'kp_tf_settings',
-				array( $this, 'kp_tf_create_settings_page' ) ); 
-		} );
+		// register our settings!
+		register_setting(
+			'kp_tf_option_group', // option_group
+			'kp_tf_option_name', // option_name
+			array( $this, 'kp_tf_sanitize' ) // sanitize_callback
+		);
+		add_settings_section(
+			'kp_tf_setting_section', // id
+			'', // title
+			function( ) { return false; }, // callback
+			'kp_tf_admin' // page
+		);
+		add_settings_field(
+			'kp_tf_consumer_key', // id
+			'Consumer Key', // title
+			array( $this, 'kp_tf_consumer_key_callback' ), // callback
+			'kp_tf_admin', // page
+			'kp_tf_setting_section' // section
+		);
+		add_settings_field(
+			'kp_tf_consumer_secret', // id
+			'Consumer Secret', // title
+			array( $this, 'kp_tf_consumer_secret_callback' ), // callback
+			'kp_tf_admin', // page
+			'kp_tf_setting_section' // section
+		);
+		add_settings_field(
+			'kp_tf_access_token', // id
+			'Access Token', // title
+			array( $this, 'kp_tf_access_token_callback' ), // callback
+			'kp_tf_admin', // page
+			'kp_tf_setting_section' // section
+		);
+		add_settings_field(
+			'kp_tf_access_secret', // id
+			'Access Token Secret', // title
+			array( $this, 'kp_tf_access_secret_callback' ), // callback
+			'kp_tf_admin', // page
+			'kp_tf_setting_section' // section
+		);
+		add_settings_field(
+			'kp_tf_account', // id
+			'Default Account?', // title
+			array( $this, 'kp_tf_account_callback' ), // callback
+			'kp_tf_admin', // page
+			'kp_tf_setting_section' // section
+		);
+		add_settings_field(
+			'kp_tf_post_count', // id
+			'Default Post Count', // title
+			array( $this, 'kp_tf_post_count_callback' ), // callback
+			'kp_tf_admin', // page
+			'kp_tf_setting_section' // section
+		);
+		add_settings_field(
+			'kp_tf_process_links', // id
+			'Process the Twitter specific links?', // title
+			array( $this, 'kp_tf_process_links_callback' ), // callback
+			'kp_tf_admin', // page
+			'kp_tf_setting_section' // section
+		);
+		add_settings_field(
+			'kp_tf_show_avatar', // id
+			'Show the account avatar?', // title
+			array( $this, 'kp_tf_show_avatar_callback' ), // callback
+			'kp_tf_admin', // page
+			'kp_tf_setting_section' // section
+		);
+		add_settings_field(
+			'kp_tf_show_profile', // id
+			'Show the profile link?', // title
+			array( $this, 'kp_tf_show_profile_callback' ), // callback
+			'kp_tf_admin', // page
+			'kp_tf_setting_section' // section
+		);
+		add_settings_field(
+			'kp_tf_cache_feed', // id
+			'Should we cache the feed?', // title
+			array( $this, 'kp_tf_cache_feed_callback' ), // callback
+			'kp_tf_admin', // page
+			'kp_tf_setting_section' // section
+		);
+		add_settings_field(
+			'kp_tf_cache_period', // id
+			'How long should we cache the feed for?', // title
+			array( $this, 'kp_tf_cache_period_callback' ), // callback
+			'kp_tf_admin', // page
+			'kp_tf_setting_section' // section
+		);
 
 	}
 	
