@@ -10,9 +10,18 @@ Description:  KP Twitter Feed Puller
 Version:      1.1.01
 Author:       Kevin C Pirnie
 Author URI:   https://kevinpirnie.com
-License:      NONE
-License URI:  NA
+License:      GPLv3
+License URI:  https://www.gnu.org/licenses/gpl-3.0.html
 */
+
+// setup the full page to this plugin
+define( 'KPTF_PATH', dirname( __FILE__ ) );
+
+// setup the directory name
+define( 'KPTF_DIRNAME', basename( dirname( __FILE__ ) ) );
+
+// setup the primary plugin file name
+define( 'KPTF_FILENAME', basename( __FILE__ ) );
 
 // Include our "work"
 require dirname( __FILE__ ) . '/work/common.php';

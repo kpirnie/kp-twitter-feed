@@ -2,27 +2,23 @@
 
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
-
-// get our plugins path
-$_path = dirname( __FILE__, 1 );
-
 // Plugin Activation
-register_activation_hook( $_path . '/gyotwit.php', function( ) {
+register_activation_hook( KPTF_DIRNAME . '/' . KPTF_FILENAME, function( ) {
 
 	// nothing really needed here	
 } );
 
 // Plugin De-Activation
-register_deactivation_hook( $_path . '/gyotwit.php', function( ) {
+register_deactivation_hook( KPTF_DIRNAME . '/' . KPTF_FILENAME, function( ) {
 
 	// dump our CPT
 } );
 
 // Plugin Includes
-foreach ( scandir( dirname ( __FILE__ ) . '/inc' ) as $filename ) {
+foreach ( scandir( KPTF_PATH . '/work/inc' ) as $filename ) {
 
     // gather the path
-    $path = dirname( __FILE__ ) . '/inc/' . $filename;
+    $path = KPTF_PATH . '/work/inc/' . $filename;
     
     // if what we found is indeed a file
 	if ( is_file( $path ) ) {
@@ -30,6 +26,11 @@ foreach ( scandir( dirname ( __FILE__ ) . '/inc' ) as $filename ) {
         // include it
 		include_once ( $path );
 	}
+}
+
+// if this plugin is installed and active
+if( in_array( KPTF_DIRNAME . '/' . KPTF_FILENAME, apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
+
 }
 
 // Fire Us Up
