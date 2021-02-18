@@ -13,7 +13,6 @@ class KP_TF_Twitter {
     private $_access_secret;
     private $_profile;
     private $_post_count;
-	private $_should_cache;
 	private $_cache_period;
 
     // setup the local properties
@@ -22,6 +21,7 @@ class KP_TF_Twitter {
 		// if we don't have any arguments, die
         if( empty( $_args ) ) {
 
+			// YIKES, we're not setup properly
             wp_die( 'Our Twitter feed puller is not setup properly.' );
 		}
 		
@@ -35,19 +35,19 @@ class KP_TF_Twitter {
             $this -> _access_secret = $_args['access_key'];
             $this -> _profile = $_args['profile'];
             $this -> _post_count = $_args['post_count'];
-            $this -> _should_cache = filter_var( $_args['should_cache'], FILTER_VALIDATE_BOOLEAN );
 			$this -> _cache_period = $_args['cache_period'];
+			
         } catch ( Exception $e ) {
 
 			// there was an issue, die
-            wp_die( $e->getMessage( ) );
+            wp_die( $e -> getMessage( ) );
         }
     }
 
     // pull our feed
     public function get_the_feed( ) : array {
 
-        if( $this -> _should_cache ) {
+        if( $this -> _cache_period > 0 ) {
 			
 			// check for and retrieve the cached feed, if it's not found pull a fresh version, cache, and return it
 			$_key = 'kp_tf_cache';
@@ -79,7 +79,7 @@ class KP_TF_Twitter {
     }
 
 	// format the post text per twitter formatting
-	public function format_post_text( $txt ) {
+	public function format_post_text( $txt ) : string {
 
 		// hold our return
 		$ret = $txt;	
@@ -108,10 +108,10 @@ class KP_TF_Twitter {
 	}
 
 	// format the post date like twitter does it
-	public function format_post_date( $a ) {
+	public function format_post_date( $a ) : string {
 
 		// try
-		try{
+		try {
 
 			// string NOW
 			$b = strtotime( "now" );
@@ -154,75 +154,108 @@ class KP_TF_Twitter {
 	}
 
 	// authorize us to be able to pull the feed
-	private function auth_feed( ) {
+	private function auth_feed( ) : string {
+
+		// setup out oauth parameters
 		$oauth = array(
-				'screen_name' => $this -> _profile,
-				'count' => $this -> _post_count,
-				'oauth_consumer_key' => $this -> _consumer_key,
-				'oauth_nonce' => time( ),
-				'oauth_signature_method' => 'HMAC-SHA1',
-				'oauth_token' => $this -> _access_token,
-				'oauth_timestamp' => time( ),
-				'oauth_version' => '1.0' );
+			'screen_name' => $this -> _profile,
+			'count' => $this -> _post_count,
+			'oauth_consumer_key' => $this -> _consumer_key,
+			'oauth_nonce' => time( ),
+			'oauth_signature_method' => 'HMAC-SHA1',
+			'oauth_token' => $this -> _access_token,
+			'oauth_timestamp' => time( ),
+			'oauth_version' => '1.0' 
+		);
 
 		// Build the base string we will need to pass to Twitter's OAuth
 		$base_info = $this -> auth_string( $this -> _endpoint, 'GET', $oauth );
+
+		// compose our secrets
 		$composite_key = rawurlencode( $this -> _consumer_secret ) . '&' . rawurlencode( $this -> _access_secret );
+		
+		// encode the informaiton
 		$oauth_signature = base64_encode( hash_hmac( 'sha1', $base_info, $composite_key, true ) );
-		$oauth['oauth_signature'] = $oauth_signature;		
-		return array( $this -> auth_header( $oauth ), 'Expect:' );
-    }
+		
+		// set the oauth signature
+		$oauth['oauth_signature'] = $oauth_signature;	
+		
+		// return the formatted authorization header
+		return $this -> auth_header( $oauth );
+
+	}
 
 	// build the auth string
-	private function auth_string( $baseURI, $method, $params ) {
+	private function auth_string( $baseURI, $method, $params ) : string {
+		
+		// hold our return
 		$r = array( );
+
+		// sort the parameters by key
 		ksort( $params );
-		foreach( $params as $key => $value ){
+
+		// loop over the parameters
+		foreach( $params as $key => $value ) {
+
+			// add each to our return array
 			$r[] = "$key=" . rawurlencode( $value );
 		}
+
+		// return the compiled string
 		return $method."&" . rawurlencode( $baseURI ) . '&' . rawurlencode( implode( '&', $r ) );
 	}
 
 	// build the auth headers
-	private function auth_header( $oauth ) {
-		$r = 'Authorization: OAuth ';
+	private function auth_header( $oauth ) : string {
+
+		// hold the values
 		$values = array( );
+
+		// loop over the header array
 		foreach( $oauth as $key => $value )
-			$values[] = "$key=" . rawurlencode( $value ) . "";
-		$r .= implode( ', ', $values );
-		return $r;
+
+			// add them to our array
+			$values[] = "$key=" . rawurlencode( $value );
+
+		// return the value string
+		return implode( ', ', $values );
     }
     
     // do the actual pull here
     private function pull_the_feed( ) : array {
 
+		// setup the endpoint URL
+		$_url = $this -> _endpoint . '?screen_name=' . $this -> _profile . '&count=' . $this -> _post_count;
+
+		// hold our response
+		$_resp = '[]';
+
 		// try to setup curl
 		try {
 
-			// set out options
-			$opts = array( CURLOPT_HTTPHEADER => $this -> auth_feed( ),
-						  CURLOPT_HEADER => false,
-						  CURLOPT_URL => $this -> _endpoint . '?screen_name=' . $this -> _profile . '&count=' . $this -> _post_count . '',
-						  CURLOPT_RETURNTRANSFER => true,
-						  CURLOPT_SSL_VERIFYPEER => false );
+			// setup the parameters for the request
+			$_params = array( 
+				'sslverify' => false, 
+				'headers' => array( 
+					'Authorization' => 'OAuth ' . $this -> auth_feed( ), 
+					'Accept' => 'application/json'
+				),
+			);
 
-			// Initialize our Curl Handle
-			$ch = curl_init( );
+			// perform the request, setting our auth header
+			$_req = wp_remote_request( $_url, $_params );
 
-			// Pass in our options
-			curl_setopt_array( $ch, $opts );
+			// make sure we have a valid response code before proceeding
+			if( wp_remote_retrieve_response_code( $_req ) == 200 ) {
 
-			// Execute the request and get back the response
-			$json = curl_exec( $ch );
-
-			// Clean up...
-			curl_close( $ch );
-			unset( $opts );
+				// we do, so toss in our response
+				$_resp = wp_remote_retrieve_body( $_req );
+			}
 
             // Return an associated array (json decoded)            
-			return json_decode( $json, true );
+			return json_decode( $_resp, true );
 
-		}catch( Exception $e ){
+		} catch( Exception $e ) {
 
 			// there was an issue
             wp_die( $e -> getMessage( ) );

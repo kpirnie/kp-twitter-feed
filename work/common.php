@@ -31,8 +31,24 @@ foreach ( scandir( KPTF_PATH . '/work/inc' ) as $filename ) {
 // if this plugin is installed and active
 if( in_array( KPTF_DIRNAME . '/' . KPTF_FILENAME, apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
 
+	// load in our Carbon Fields library
+	add_action( 'after_setup_theme', function( ) {
+
+		// only load if it's already non-existent
+		if( ! class_exists( 'Carbon_Fields\Carbon_Fields' ) ) {
+
+			// require the autoloader
+			require_once( KPTF_PATH . '/vendor/autoload.php' );
+
+			// boot Carbon Fields
+			\Carbon_Fields\Carbon_Fields::boot( );
+
+		}
+
+	}, PHP_INT_MAX );
+
 	// fire up the admin
-	add_action( 'admin_init', function( ) {
+	add_action( 'carbon_fields_register_fields', function( ) {
 
 		// fire up the admin
 		$_admin = new KP_TF_Settings( );
@@ -42,47 +58,39 @@ if( in_array( KPTF_DIRNAME . '/' . KPTF_FILENAME, apply_filters( 'active_plugins
 
 	}, PHP_INT_MAX );
 
-	// hook into the admin menu
-	add_action( 'admin_menu', function( ) {
+	// hook into the admin head for adding in the shortcode javascript for injecting the button into the editors
+	add_action( 'admin_head', function( ) {
 
-		// fire up the admin
-		$_admin = new KP_TF_Settings( );
+		// add in the editor buttons
+		$_eb = new KP_TF_Editor( );
+		$_eb -> kp_tf_add_editor_buttons( );
 
-		// add in the menu page
-		$_admin -> kp_tf_add_menu( );
-
-	}, PHP_INT_MAX );
-
+	} );
 
 	// fire up the rest
 	add_action( 'init', function( ) {
+
+		// add in the shortcode
+		$_sc = new KP_TF_Shortcodes( );
+		$_sc -> kp_tf_add_shortcodes( );
+
+	}, PHP_INT_MAX );
+
+	// hook into the widgets to add ours
+	add_action( 'after_setup_theme', function() {
+
+		// add in the widget
+		$_w = new KP_TF_Widgets( );
+		$_w -> kp_tf_add_widgets( );
 
 	}, PHP_INT_MAX );
 
 }
 
-// Fire Us Up
-add_action('init', function( ) {
+// let's get a common method to grab our options with
+function get_tf_option( string $_name ) {
 
-	//new class {
-	//	Use KP_TF_Editor, KP_TF_Shortcodes, KP_TF_Settings, KP_TF_Widgets;
-		
-	//	public function __construct ( ) {
+	// return the option properly formatted ;)
+	return ( get_option( '_kp_tf_' . $_name ) ) ?? null;
 
-			// Add our editor buttons
-	//		$this -> kp_tf_add_editor_buttons( );
-
-			// Add our Shortcode
-	//		$this -> kp_tf_add_shortcodes( );
-
-			// Add our Javascripts
-	//		$this -> kp_tf_add_settings( );
-
-			// Add our widget
-	//		$this -> kp_tf_add_widgets( );
-
-	//	}
-		
-	//};
-
-}, 0);
+}

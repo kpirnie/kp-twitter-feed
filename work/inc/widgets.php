@@ -3,10 +3,17 @@
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
-trait KP_TF_Widgets {
+// include the use of carbon fields
+use Carbon_Fields\Container;
+use Carbon_Fields\Field;
+
+// include the widgets CF class
+include_once( KPTF_PATH . '/vendor/htmlburger/carbon-fields/core/Widget/Widget.php' );
+
+class KP_TF_Widgets {
 
     // add our widgets
-    private function kp_tf_add_widgets( ) {
+    public function kp_tf_add_widgets( ) {
 
         // register our widget
         register_widget( 'KP_TF_Feed_Widget' );
@@ -15,89 +22,81 @@ trait KP_TF_Widgets {
 }
 
 // build our feed widget
-class KP_TF_Feed_Widget extends WP_Widget {
+class KP_TF_Feed_Widget extends Carbon_Fields\Widget\Widget {
 
-    // register our widget
-    function __construct( ) {
-		parent::__construct( 'KP_TF_Feed_Widget',
-							'Twitter Feed',
-							array( 'description' => "Displays your Twitter Feed.  Configure your feed in the settings." ) );
-	}
+    // Register widget function. Must have the same name as the class
+    public function __construct( ) {
 
-    // widget settings
-	function update( $new, $old ) {
-		$_old = $old;
-		$_old['title'] = strip_tags( $new['title'] );
-		$_old['numberOfPosts'] = strip_tags( $new['numberOfPosts'] );		
-		return $_old;
-	}
-	
-	function form( $inst ) {
-		$title = ( $inst ) ? esc_attr( $inst['title'] ) : '' ;
-		$numberOfPosts = ( $inst ) ? esc_attr( $inst['numberOfPosts'] ) : 5 ;
-		?>
-		<p>
-			<label for="<?php echo $this->get_field_id( 'numberOfPosts' ); ?>"><?php echo __( 'Title' ); ?></label>
-			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo $title; ?>" />
-		</p>
-		<p>
-			<label for="<?php echo $this->get_field_id( 'numberOfPosts' ); ?>"><?php echo __( 'Number of Posts' ); ?></label>
-			<select id="<?php echo $this->get_field_id( 'numberOfPosts' ); ?>" name="<?php echo $this->get_field_name( 'numberOfPosts' ); ?>">
-			<?php
-				for( $x = 1; $x <= 10; ++$x ) {
-					?>
-					<option <?php echo $x == $numberOfPosts ? 'selected="selected"' : ''; ?> value="<?php echo $x; ?>"><?php echo $x; ?></option>
-					<?php
-				}
-				?>
-			</select>
-		</p>
-		<?php
-	}	
-
-
-    // the actual widget
-    function widget( $args, $inst ){
-		extract( $args );
-		global $is_widget;
-		$is_widget = true;
-        $title = apply_filters( 'widget_title', $inst['title'] );
-		$num_posts = $inst['numberOfPosts'];
-		echo $before_widget;
-		if( $title ) {
-			echo $before_title . $title . $after_title;
-		}
-		$this -> get_feed( $num_posts );
-		echo $after_widget;
+        // setup the widget
+        $this->setup( 'kp_tf_widget', __( 'Twitter Feed' ), __( 'Use this widget to configure and display the Twitter feed.' ), 
+        array(
+            Field::make( 'text', 'kp_tf_title', __( 'Title' ) ),
+            Field::make( 'text', 'kp_tf_profile', __( 'Profile' ) )
+                -> help_text( __( 'Enter in the profile name that you would like to pull.  Please note that the account must be attached to your API keys.' ) )
+                -> set_default_value( get_tf_option( 'account' ) ),
+            Field::make( 'select', 'kp_tf_post_count', __( 'Number of posts?' ) )
+                -> set_options( array_combine( range( 1, 10 ), range( 1, 10 ) ) )
+                -> set_default_value( get_tf_option( 'post_count' ) ),
+            Field::make( 'checkbox', 'kp_tf_process_links', __( 'Process the post links?' ) )
+                -> set_option_value( 'yes' ),
+            Field::make( 'checkbox', 'kp_tf_show_profile', __( 'Show the profile link?' ) )
+                -> set_option_value( 'yes' ),
+            Field::make( 'checkbox', 'kp_tf_show_avatar', __( 'Show the profile avatar??' ) )
+                -> set_option_value( 'yes' ),
+        ) );
     }
 
+    // Called when rendering the widget in the front-end
+    function front_end( $_args, $_inst ) {
+
+        // render the title
+        _e( $_args['before_title'] . $_inst['kp_tf_title'] . $_args['after_title'] );
+
+        // render the actual widget content
+        $this -> get_feed( $_inst );
+
+    }
+    
+
+
     // get our actual feed for display
-    function get_feed( $_posts ) {
+    private function get_feed( array $_opts ) : void {
 
-        // get the feed options
-        $_opts = get_option( 'kp_tf_option_name' );
-        $_show_profile = filter_var( ( $_opts['kp_tf_show_profile'] ) ?? true, FILTER_VALIDATE_BOOLEAN );
-        $_show_avatar = filter_var( ( $_opts['kp_tf_show_avatar'] ) ?? true, FILTER_VALIDATE_BOOLEAN );
-        $_process_links = filter_var( ( $_opts['kp_tf_process_links'] ) ?? true, FILTER_VALIDATE_BOOLEAN );
-
+        /*
+        array(6) {
+            ["kp_tf_title"]=>
+            string(11) "Latest News"
+            ["kp_tf_profile"]=>
+            string(12) "kevin_pirnie"
+            ["kp_tf_post_count"]=>
+            int(3)
+            ["kp_tf_process_links"]=>
+            bool(true)
+            ["kp_tf_show_profile"]=>
+            bool(false)
+            ["kp_tf_show_avatar"]=>
+            bool(false)
+        }
+        */
+        
         // setup our class to pull what we'll need
         $_args = array(
-            'consumer_key' => ( $_opts['kp_tf_consumer_key'] ) ?? null,
-            'consumer_secret' => ( $_opts['kp_tf_consumer_secret'] ) ?? null,
-            'access_token' => ( $_opts['kp_tf_access_token'] ) ?? null,
-            'access_key' => ( $_opts['kp_tf_access_secret'] ) ?? null,
-            'profile' => ( $_opts['kp_tf_account'] ) ?? 'getyou_online',
-            'post_count' => ( $_posts) ?? ( $_opts['kp_tf_post_count'] ),
-            'should_cache' => ( $_opts['kp_tf_cache_feed'] ) ?? true,
-            'cache_period' => ( $_opts['kp_tf_cache_period'] ) ?? 7200,
+            'consumer_key' => ( get_tf_option( 'consumer_key' ) ) ?? null,
+            'consumer_secret' => ( get_tf_option( 'consumer_secret' ) ) ?? null,
+            'access_token' => ( get_tf_option( 'access_token' ) ) ?? null,
+            'access_key' => ( get_tf_option( 'access_secret' ) ) ?? null,
+            'profile' => ( get_tf_option( 'account' ) ) ?? 'kevin_pirnie',
+            'post_count' => ( get_tf_option( 'post_count' ) ) ?? 5,
+            'cache_period' => ( get_tf_option( 'cache_period' ) ) ?? 7200,
         );
 
         // fire up our class
         $_feed = new KP_TF_Twitter( $_args );
 
         // pull in the feed:
-        $_tl = $_feed -> get_the_feed( );
+        $_tf = $_feed -> get_the_feed( );
 
+        /*
         // loop our feed, and pull what we need
         for ( $i = 0; $i < $_posts; ++ $i ) {
 
@@ -140,8 +139,10 @@ class KP_TF_Feed_Widget extends WP_Widget {
             <?php
         }
 
+        */
+
         // clean up
-        unset( $_tl );
+        unset( $_tf );
 
     }
 

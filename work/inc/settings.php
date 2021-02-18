@@ -3,306 +3,141 @@
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
+// utilize Carbon Fields
+use Carbon_Fields\Container;
+use Carbon_Fields\Field;
+
 class KP_TF_Settings {
-	
-	private $kp_tf_options;
+
+	public function kp_tf_init_settings( ) : void {
+
+		// fire up the admin menu page
+		$this -> kp_tf_add_menu( );
+
+		// hook into the current screen and change the settings button
+        add_action( 'current_screen', function( ) { 
+
+            // get the current screen
+            global $current_screen;
+
+			// if we're on the settings page for this, change the button and implement some css
+			if( $current_screen -> base == 'settings_page_kp_tf_settings' ) {
+
+				// change the save button content
+				add_action( 'admin_footer', function( ) {
+
+					// utilize jquery to replace the text in the button
+					echo '<script type="text/javascript">jQuery(".button-large").val("Update Your Settings");</script><style type="text/css">.kptf-half-field {width:50% !important; flex:none !important;}.kptf-third-field {width:33% !important; flex:none !important;}</style>';
+				} );
+
+			}
+
+		} );
+
+	}
 	
 	// add a link to the settings menu page
-	public function kp_tf_add_menu( ) {
+	private function kp_tf_add_menu( ) : void {
 
-		// add our settings page
-		add_submenu_page( 'options-general.php', 
-			__( 'Twitter Feed Settings' ), 
-			__( 'KP Twitter Feed' ), 
-			'manage_options', 
-			'kp_tf_settings',
-			array( $this, 'kp_tf_create_settings_page' ) ); 
+		$_parent = Container::make( 'theme_options', __( 'Twitter Feed Settings' ) )
+            -> set_page_menu_title( __( 'Twitter Feed' ) )
+            -> set_page_file( 'kp_tf_settings' )
+            -> set_icon( 'dashicons-twitter' )
+            -> where( 'current_user_role', 'IN', array( 'administrator', 'super-admin' ) )
+            -> add_fields( $this -> kp_tf_the_settings( ) );
+
+		Container::make( 'theme_options', __( 'Documentation' ) )
+			-> set_page_file( 'kp_tf_doc' )
+			-> set_page_parent( $_parent )
+			-> add_fields( array(
+				Field::make( 'html', 'kp_tf_help', __( 'Information' ) )
+					-> set_html( $this -> kp_tf_doc( ) ), 
+			) 
+		);
 
 	}
 	
 	// initialize and create our settings
-	public function kp_tf_init_settings( ) {
+	private function kp_tf_the_settings( ) : array {
 
-		// register our settings!
-		register_setting(
-			'kp_tf_option_group', // option_group
-			'kp_tf_option_name', // option_name
-			array( $this, 'kp_tf_sanitize' ) // sanitize_callback
+		// return the array of our settings fields
+		return array(
+
+			// consumer key field
+			Field::make( 'text', 'kp_tf_consumer_key', __( 'Consumer Key' ) )
+				-> set_autoload( true )
+				-> set_required( true )
+				-> set_classes( 'kptf-half-field' )
+				-> set_attributes( array( 'type' => 'password' ) ),
+			
+			// consumer secret
+			Field::make( 'text', 'kp_tf_consumer_secret', __( 'Consumer Secret' ) )
+				-> set_autoload( true )
+				-> set_required( true )
+				-> set_classes( 'kptf-half-field' )
+				-> set_attributes( array( 'type' => 'password' ) ),
+
+			// access token
+			Field::make( 'text', 'kp_tf_access_token', __( 'Access Token' ) )
+				-> set_autoload( true )
+				-> set_required( true )
+				-> set_classes( 'kptf-half-field' )
+				-> set_attributes( array( 'type' => 'password' ) ),
+
+			// access secret
+			Field::make( 'text', 'kp_tf_access_secret', __( 'Access Secret' ) )
+				-> set_autoload( true )
+				-> set_required( true )
+				-> set_classes( 'kptf-half-field' )
+				-> set_attributes( array( 'type' => 'password' ) ),
+			
+			// default account
+			Field::make( 'text', 'kp_tf_account', __( 'Default Account' ) )
+				-> set_autoload( true )
+				-> help_text( __( 'Type in the account name to pull.  If left blank, it will pull the default tied to the API.' ) ),
+
+			// default posts to display
+			Field::make( 'text', 'kp_tf_post_count', __( 'Default Post Display Count' ) )
+				-> set_autoload( true )
+				-> set_attributes( array( 'type' => 'number' ) )
+				-> set_default_value( 5 ),
+			
+			// process links?
+			Field::make( 'checkbox', 'kp_tf_process_links', __( 'Process the Twitter specific links?' ) )
+				-> set_autoload( true )
+				-> set_classes( 'kptf-third-field' )
+				-> set_option_value( 'yes' ),
+
+			// show profile avatar
+			Field::make( 'checkbox', 'kp_tf_show_avatar', __( 'Show the account avatar?' ) )
+				-> set_autoload( true )
+				-> set_classes( 'kptf-third-field' )
+				-> set_option_value( 'yes' ),
+
+			// show profile
+			Field::make( 'checkbox', 'kp_tf_show_profile', __( 'Show the profile link?' ) )
+				-> set_autoload( true )
+				-> set_classes( 'kptf-third-field' )
+				-> set_option_value( 'yes' ),
+
+			// how long should it cache for?
+			Field::make( 'text', 'kp_tf_cache_period', __( 'How long should we cache the feed for?' ) )
+				-> set_autoload( true )
+				-> set_attributes( array( 'type' => 'number' ) )
+				-> set_default_value( 7200 )
+				-> help_text( __( 'In seconds. 0 equals indefinately.' ) ),
+
 		);
-		add_settings_section(
-			'kp_tf_setting_section', // id
-			'', // title
-			function( ) { return false; }, // callback
-			'kp_tf_admin' // page
-		);
-		add_settings_field(
-			'kp_tf_consumer_key', // id
-			'Consumer Key', // title
-			array( $this, 'kp_tf_consumer_key_callback' ), // callback
-			'kp_tf_admin', // page
-			'kp_tf_setting_section' // section
-		);
-		add_settings_field(
-			'kp_tf_consumer_secret', // id
-			'Consumer Secret', // title
-			array( $this, 'kp_tf_consumer_secret_callback' ), // callback
-			'kp_tf_admin', // page
-			'kp_tf_setting_section' // section
-		);
-		add_settings_field(
-			'kp_tf_access_token', // id
-			'Access Token', // title
-			array( $this, 'kp_tf_access_token_callback' ), // callback
-			'kp_tf_admin', // page
-			'kp_tf_setting_section' // section
-		);
-		add_settings_field(
-			'kp_tf_access_secret', // id
-			'Access Token Secret', // title
-			array( $this, 'kp_tf_access_secret_callback' ), // callback
-			'kp_tf_admin', // page
-			'kp_tf_setting_section' // section
-		);
-		add_settings_field(
-			'kp_tf_account', // id
-			'Default Account?', // title
-			array( $this, 'kp_tf_account_callback' ), // callback
-			'kp_tf_admin', // page
-			'kp_tf_setting_section' // section
-		);
-		add_settings_field(
-			'kp_tf_post_count', // id
-			'Default Post Count', // title
-			array( $this, 'kp_tf_post_count_callback' ), // callback
-			'kp_tf_admin', // page
-			'kp_tf_setting_section' // section
-		);
-		add_settings_field(
-			'kp_tf_process_links', // id
-			'Process the Twitter specific links?', // title
-			array( $this, 'kp_tf_process_links_callback' ), // callback
-			'kp_tf_admin', // page
-			'kp_tf_setting_section' // section
-		);
-		add_settings_field(
-			'kp_tf_show_avatar', // id
-			'Show the account avatar?', // title
-			array( $this, 'kp_tf_show_avatar_callback' ), // callback
-			'kp_tf_admin', // page
-			'kp_tf_setting_section' // section
-		);
-		add_settings_field(
-			'kp_tf_show_profile', // id
-			'Show the profile link?', // title
-			array( $this, 'kp_tf_show_profile_callback' ), // callback
-			'kp_tf_admin', // page
-			'kp_tf_setting_section' // section
-		);
-		add_settings_field(
-			'kp_tf_cache_feed', // id
-			'Should we cache the feed?', // title
-			array( $this, 'kp_tf_cache_feed_callback' ), // callback
-			'kp_tf_admin', // page
-			'kp_tf_setting_section' // section
-		);
-		add_settings_field(
-			'kp_tf_cache_period', // id
-			'How long should we cache the feed for?', // title
-			array( $this, 'kp_tf_cache_period_callback' ), // callback
-			'kp_tf_admin', // page
-			'kp_tf_setting_section' // section
-		);
+
+	}
+
+	// bring in the help doc
+	private function kp_tf_doc( ) : string {
+
+		// return the contents of the doc file
+		return file_get_contents( KPTF_PATH . '/work/doc.php' );
 
 	}
 	
-	// create the actual options page
-	function kp_tf_create_settings_page( ) {
-
-		// get the options
-		$this -> kp_tf_options = get_option( 'kp_tf_option_name' );
-		
-		// if we're clearing our cache
-		if( isset( $_GET['del_cache'] ) && $_GET['del_cache'] == '1' ) {
-
-			// delete the transient
-			delete_transient( 'kp_tf_cache' );
-			?>
-			<div class="notice notice-success is-dismissible">
-				<p><?php _e( 'Your feed cache has been successfully cleared.' ); ?></p>
-			</div>
-			<?php
-		}
-		?>
-		<div class="wrap">
-			<h2>KP Twitter Feed</h2>
-			<p>Configure your Twitter Feed below. You will need to visit <a href="https://apps.twitter.com" target="_blank">Twitter Apps</a> for most of this information.</p>
-			<form method="post" action="options.php">
-				<?php
-					wp_nonce_field( 'update-options' );
-					settings_fields( 'kp_tf_option_group' );
-					do_settings_sections( 'kp_tf_admin' );
-					//submit_button( );
-				?>
-				<p class="submit">
-					<input name="submit" id="submit" class="button button-primary" value="Save Changes" type="submit">
-					<a href="?page=kp_tf_settings&del_cache=1" class="button button-success">Clear The Cache</a>
-				</p>
-			</form>
-		</div>
-		<?php
-	}
-
-	public function kp_tf_consumer_key_callback() {
-		printf(
-			'<input class="regular-text" type="password" name="kp_tf_option_name[kp_tf_consumer_key]" id="kp_tf_consumer_key" value="%s">',
-			isset( $this->kp_tf_options['kp_tf_consumer_key'] ) ? esc_attr( $this->kp_tf_options['kp_tf_consumer_key']) : null
-		);
-	}
-	
-	public function kp_tf_consumer_secret_callback() {
-		printf(
-			'<input class="regular-text" type="password" name="kp_tf_option_name[kp_tf_consumer_secret]" id="kp_tf_consumer_secret" value="%s">',
-			isset( $this->kp_tf_options['kp_tf_consumer_secret'] ) ? esc_attr( $this->kp_tf_options['kp_tf_consumer_secret']) : null
-		);
-	}
-	
-	public function kp_tf_access_token_callback() {
-		printf(
-			'<input class="regular-text" type="password" name="kp_tf_option_name[kp_tf_access_token]" id="kp_tf_access_token" value="%s">',
-			isset( $this->kp_tf_options['kp_tf_access_token'] ) ? esc_attr( $this->kp_tf_options['kp_tf_access_token']) : null
-		);
-	}
-
-	public function kp_tf_access_secret_callback() {
-		printf(
-			'<input class="regular-text" type="password" name="kp_tf_option_name[kp_tf_access_secret]" id="kp_tf_access_secret" value="%s">',
-			isset( $this->kp_tf_options['kp_tf_access_secret'] ) ? esc_attr( $this->kp_tf_options['kp_tf_access_secret']) : null
-		);
-	}
-
-	public function kp_tf_account_callback() {
-		printf(
-			'<input class="regular-text" type="text" name="kp_tf_option_name[kp_tf_account]" id="kp_tf_account" value="%s">',
-			isset( $this->kp_tf_options['kp_tf_account'] ) ? esc_attr( $this->kp_tf_options['kp_tf_account']) : null
-		);
-	}
-	
-	public function kp_tf_post_count_callback() {
-		printf(
-			'<input class="regular-text" type="text" name="kp_tf_option_name[kp_tf_post_count]" id="kp_tf_post_count" value="%s">',
-			isset( $this->kp_tf_options['kp_tf_post_count'] ) ? esc_attr( $this->kp_tf_options['kp_tf_post_count']) : 5
-		);
-	}
-	
-	public function kp_tf_process_links_callback( ) {
-		?> 
-		<fieldset>
-			<?php $checked = ( isset( $this->kp_tf_options['kp_tf_process_links'] ) && $this->kp_tf_options['kp_tf_process_links'] === 'true' ) ? 'checked' : ( ! isset( $this->kp_tf_options['kp_tf_process_links'] ) ) ? 'checked' : '' ; ?>
-			<label for="kp_tf_process_links-0"><input type="radio" name="kp_tf_option_name[kp_tf_process_links]" id="kp_tf_process_links-0" value="true" <?php echo $checked; ?>> Yes
-			</label><br>
-			<?php $checked = ( isset( $this->kp_tf_options['kp_tf_process_links'] ) && $this->kp_tf_options['kp_tf_process_links'] === 'false' ) ? 'checked' : '' ; ?>
-			<label for="kp_tf_process_links-1"><input type="radio" name="kp_tf_option_name[kp_tf_process_links]" id="kp_tf_process_links-1" value="false" <?php echo $checked; ?>> No
-			</label>
-		</fieldset> <?php
-	}
-	
-	public function kp_tf_show_avatar_callback( ) {
-		?> 
-		<fieldset>
-			<?php $checked = ( isset( $this->kp_tf_options['kp_tf_show_avatar'] ) && $this->kp_tf_options['kp_tf_show_avatar'] === 'true' ) ? 'checked' : ( ! isset( $this->kp_tf_options['kp_tf_show_avatar'] ) ) ? 'checked' : '' ; ?>
-			<label for="kp_tf_show_avatar-0"><input type="radio" name="kp_tf_option_name[kp_tf_show_avatar]" id="kp_tf_show_avatar-0" value="true" <?php echo $checked; ?>> Yes
-			</label><br>
-			<?php $checked = ( isset( $this->kp_tf_options['kp_tf_show_avatar'] ) && $this->kp_tf_options['kp_tf_show_avatar'] === 'false' ) ? 'checked' : '' ; ?>
-			<label for="kp_tf_show_avatar-1"><input type="radio" name="kp_tf_option_name[kp_tf_show_avatar]" id="kp_tf_show_avatar-1" value="false" <?php echo $checked; ?>> No
-			</label>
-		</fieldset> <?php
-	}
-
-	public function kp_tf_show_profile_callback( ) {
-		?> 
-		<fieldset>
-			<?php $checked = ( isset( $this->kp_tf_options['kp_tf_show_profile'] ) && $this->kp_tf_options['kp_tf_show_profile'] === 'true' ) ? 'checked' : ( ! isset( $this->kp_tf_options['kp_tf_show_profile'] ) ) ? 'checked' : '' ; ?>
-			<label for="kp_tf_show_profile-0"><input type="radio" name="kp_tf_option_name[kp_tf_show_profile]" id="kp_tf_show_profile-0" value="true" <?php echo $checked; ?>> Yes
-			</label><br>
-			<?php $checked = ( isset( $this->kp_tf_options['kp_tf_show_profile'] ) && $this->kp_tf_options['kp_tf_show_profile'] === 'false' ) ? 'checked' : '' ; ?>
-			<label for="kp_tf_show_profile-1"><input type="radio" name="kp_tf_option_name[kp_tf_show_profile]" id="kp_tf_show_profile-1" value="false" <?php echo $checked; ?>> No
-			</label>
-		</fieldset> <?php
-	}
-
-	public function kp_tf_cache_feed_callback( ) {
-		?> 
-		<hr />
-		<fieldset>
-			<?php $checked = ( isset( $this->kp_tf_options['kp_tf_cache_feed'] ) && $this->kp_tf_options['kp_tf_cache_feed'] === 'true' ) ? 'checked' : ( ! isset( $this->kp_tf_options['kp_tf_cache_feed'] ) ) ? 'checked' : '' ; ?>
-			<label for="kp_tf_cache_feed-0"><input type="radio" name="kp_tf_option_name[kp_tf_cache_feed]" id="kp_tf_cache_feed-0" value="true" <?php echo $checked; ?>> Yes
-			</label><br>
-			<?php $checked = ( isset( $this->kp_tf_options['kp_tf_cache_feed'] ) && $this->kp_tf_options['kp_tf_cache_feed'] === 'false' ) ? 'checked' : '' ; ?>
-			<label for="kp_tf_cache_feed-1"><input type="radio" name="kp_tf_option_name[kp_tf_cache_feed]" id="kp_tf_cache_feed-1" value="false" <?php echo $checked; ?>> No
-			</label>
-		</fieldset> <?php
-	}
-
-	public function kp_tf_cache_period_callback() {
-		printf(
-			'<input class="regular-text" type="number" name="kp_tf_option_name[kp_tf_cache_period]" id="kp_tf_cache_period" value="%s"><br /><small>In seconds.  0 equals indefinately.</small>',
-			isset( $this->kp_tf_options['kp_tf_cache_period'] ) ? esc_attr( $this->kp_tf_options['kp_tf_cache_period']) : 7200
-		);
-	}
-
-	
-	public function kp_tf_sanitize( $input ) {
-
-		// setup our return
-		$sanitary_values = array();
-
-		// sanitize all input
-		if ( isset( $input['kp_tf_consumer_key'] ) ) {
-			$sanitary_values['kp_tf_consumer_key'] = sanitize_text_field( $input['kp_tf_consumer_key'] );
-		}
-
-		if ( isset( $input['kp_tf_consumer_secret'] ) ) {
-			$sanitary_values['kp_tf_consumer_secret'] = sanitize_text_field( $input['kp_tf_consumer_secret'] );
-		}
-
-		if ( isset( $input['kp_tf_access_token'] ) ) {
-			$sanitary_values['kp_tf_access_token'] = sanitize_text_field( $input['kp_tf_access_token'] );
-		}
-
-		if ( isset( $input['kp_tf_access_secret'] ) ) {
-			$sanitary_values['kp_tf_access_secret'] = sanitize_text_field( $input['kp_tf_access_secret'] );
-		}
-
-		if ( isset( $input['kp_tf_account'] ) ) {
-			$sanitary_values['kp_tf_account'] = sanitize_text_field( $input['kp_tf_account'] );
-		}
-
-		if ( isset( $input['kp_tf_post_count'] ) ) {
-			$sanitary_values['kp_tf_post_count'] = sanitize_text_field( $input['kp_tf_post_count'] );
-		}
-
-		if ( isset( $input['kp_tf_process_links'] ) ) {
-			$sanitary_values['kp_tf_process_links'] = $input['kp_tf_process_links'];
-		}
-
-		if ( isset( $input['kp_tf_show_avatar'] ) ) {
-			$sanitary_values['kp_tf_show_avatar'] = $input['kp_tf_show_avatar'];
-		}
-
-		if ( isset( $input['kp_tf_show_profile'] ) ) {
-			$sanitary_values['kp_tf_show_profile'] = $input['kp_tf_show_profile'];
-		}
-
-		if ( isset( $input['kp_tf_cache_feed'] ) ) {
-			$sanitary_values['kp_tf_cache_feed'] = $input['kp_tf_cache_feed'];
-		}
-
-		if ( isset( $input['kp_tf_cache_period'] ) ) {
-			$sanitary_values['kp_tf_cache_period'] = intval( $input['kp_tf_cache_period'] );
-		}
-
-		// return the sanitized array
-		return $sanitary_values;
-	}
 	
 }
