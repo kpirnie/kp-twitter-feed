@@ -50,5 +50,5 @@ No.  This is meant as a read-only display of a users timeline.  While all usage 
 
 == Changelog ==
  
-= 0.3.1 =
+= 1.1.01 =
 * First public release
