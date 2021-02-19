@@ -70,87 +70,8 @@ class KP_TF_Shortcodes {
 			// pull in the feed:
 			$_tl = $_feed -> get_the_feed( );
 
-			// get a count of the items returned
-			$_tCt = count( $_tl );
-
-			// if we have items...
-			if( $_tCt > 0 ) {
-
-				// wrap our feed
-				$_ret .= '<section class="twitter-feed-block">';
-
-				// loop over the items
-				for ( $i = 0; $i < $_tCt; ++ $i ) {
-
-					// setup some of our variables
-					$name = $_tl[$i]['user']['name'];
-					$date = $_tl[$i]['created_at'];
-					$text = $_tl[$i]['text'];
-					$profimag = ( empty( $_SERVER['HTTPS'] ) ) ? $_tl[$i]['user']['profile_image_url']: $_tl[$i]['user']['profile_image_url_https'];
-					
-					// wrap the tweet
-					$_ret .= '<article class="twitter-feed-item">';
-
-					// start the tweet header
-					$_ret .= '	<div class="twitter-feed-header">';
-
-					// do we need to show the profile avatar?
-					if( $_show_avatar ) { 
-						$_ret .= '		<div class="twitter-feed-avatar-wrapper">';
-						$_ret .= '			<img class="twitter-feed-avatar" data-avatar="src" alt="' . $name . '" src="' . $profimag . '">';
-						$_ret .= '		</div>';
-					}
-
-					// do we need to show the profile link?
-					if( $_show_profile ) {
-						$_ret .= '		<div class="twitter-feed-profile-wrapper">';
-						$_ret .= '			<h5 class="twitter-feed-profile" data-user_name="text"><a href="https://twitter.com/' . get_tf_option( 'account' ) . '" target="_blank">' . $name . '</a></h5>';
-						$_ret .= '		</div>';
-					}
-
-					// end the tweet header
-					$_ret .= '	</div>';
-
-					// start the tweet content
-					$_ret .= '	<div class="twitter-feed-content">';
-
-					// are we processing the feed links?
-					if( $_process_links ) {
-
-						// yep, process the text 
-						$_ret .= '		' . $_feed -> format_post_text( $text ); 
-					} else {
-
-						// nope, just append it
-						$_ret .= '		' . $text;
-					}					
-
-					// end the tweet content
-					$_ret .= '	</div>';
-					
-					// start the footer
-					$_ret .= '	<div class="twitter-feed-footer">';
-
-					// the footer content
-					$_ret .= '		<time class="twitter-feed-footer-posted" data-date="text" data-datetime="datetime" datetime="' . $date . '">';
-					$_ret .= '			' . $_feed -> format_post_date( $date );
-					$_ret .= '		</time>';
-
-					// end the footer
-					$_ret .= '	</div>';
-										
-					// end the tweet wrapper
-					$_ret .= '</article>';
-					
-				}
-
-				// end our wrapper
-				$_ret .= '</section>';
-
-			}
-
-			// clean up the return
-			unset( $_tl );
+			// render the feed
+			$_ret = KP_TF_Feed_Formatter::kp_tf_feed_render( $_tl, $_show_profile, $_show_avatar, $_process_links );
 
 			// return the string
 			return $_ret;

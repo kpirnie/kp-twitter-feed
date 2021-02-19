@@ -2,6 +2,7 @@
 
 // We don't want to allow direct access to this
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+
 // Plugin Activation
 register_activation_hook( KPTF_DIRNAME . '/' . KPTF_FILENAME, function( ) {
 

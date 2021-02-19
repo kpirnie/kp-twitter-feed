@@ -84,8 +84,7 @@ defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
     </li>
 </ul>
 <h1>Styling & Render Structure</h1>
-<strong>Shortcode</strong>
-<p>The following CSS classes are available for styling your feed from the shortcode</p>
+<p>The following CSS classes are available for styling your rendered feed</p>
 <pre>
 section.twitter-feed-block // tweet block wrapper
 article.twitter-feed-item // tweet item wrapper
@@ -99,4 +98,3 @@ div.twitter-feed-content > a // tweet content links if configured to be processe
 div.twitter-feed-footer // tweet footer wrapper
 time.twitter-feed-footer-posted // tweet footer content
 </pre>
-<strong>Widget</strong>

@@ -1,0 +1,176 @@
+<?php
+
+// We don't want to allow direct access to this
+defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+
+class KP_TF_Feed_Formatter {
+
+    // use this to format the feed renderer
+    public static function kp_tf_feed_render( array $_the_feed, $_show_profile = false, $_show_avatar = false, $_process_links = false ) : string {
+
+        // fire up our return
+        $_ret = '';
+
+        // get a count of the items returned
+        $_tCt = count( $_the_feed );
+
+        // if we have items...
+        if( $_tCt > 0 ) {
+
+            // wrap our feed
+            $_ret .= '<section class="twitter-feed-block">';
+
+            // loop over the items
+            for ( $i = 0; $i < $_tCt; ++ $i ) {
+
+                // setup some of our variables
+                $name = $_the_feed[$i]['user']['name'];
+                $date = $_the_feed[$i]['created_at'];
+                $text = $_the_feed[$i]['text'];
+                $profimag = ( empty( $_SERVER['HTTPS'] ) ) ? $_the_feed[$i]['user']['profile_image_url']: $_the_feed[$i]['user']['profile_image_url_https'];
+                
+                // wrap the tweet
+                $_ret .= '<article class="twitter-feed-item">';
+
+                // start the tweet header
+                $_ret .= '	<div class="twitter-feed-header">';
+
+                // do we need to show the profile avatar?
+                if( $_show_avatar ) { 
+                    $_ret .= '		<div class="twitter-feed-avatar-wrapper">';
+                    $_ret .= '			<img class="twitter-feed-avatar" data-avatar="src" alt="' . $name . '" src="' . $profimag . '">';
+                    $_ret .= '		</div>';
+                }
+
+                // do we need to show the profile link?
+                if( $_show_profile ) {
+                    $_ret .= '		<div class="twitter-feed-profile-wrapper">';
+                    $_ret .= '			<h5 class="twitter-feed-profile" data-user_name="text"><a href="https://twitter.com/' . get_tf_option( 'account' ) . '" target="_blank">' . $name . '</a></h5>';
+                    $_ret .= '		</div>';
+                }
+
+                // end the tweet header
+                $_ret .= '	</div>';
+
+                // start the tweet content
+                $_ret .= '	<div class="twitter-feed-content">';
+
+                // are we processing the feed links?
+                if( $_process_links ) {
+
+                    // yep, process the text 
+                    $_ret .= '		' . self::format_post_text( $text ); 
+                } else {
+
+                    // nope, just append it
+                    $_ret .= '		' . $text;
+                }					
+
+                // end the tweet content
+                $_ret .= '	</div>';
+                
+                // start the footer
+                $_ret .= '	<div class="twitter-feed-footer">';
+
+                // the footer content
+                $_ret .= '		<time class="twitter-feed-footer-posted" data-date="text" data-datetime="datetime" datetime="' . $date . '">';
+                $_ret .= '			' . self::format_post_date( $date );
+                $_ret .= '		</time>';
+
+                // end the footer
+                $_ret .= '	</div>';
+                                    
+                // end the tweet wrapper
+                $_ret .= '</article>';
+                
+            }
+
+            // end our wrapper
+            $_ret .= '</section>';
+
+        }
+
+        // clean up the return
+        unset( $_the_feed );
+
+        // return the rendered string html
+        return $_ret;
+
+    }
+
+    // format the post text per twitter formatting
+	private static function format_post_text( string $txt ) : string {
+
+		// hold our return
+		$ret = $txt;	
+
+		// let's try to do some parsing here...
+		try{
+
+			// Parse any hyperlinks that may occur
+			$ret = preg_replace( '/(http[s]{0,1}\:\/\/\S{4,})\s{0,}/ims', ' <a href="$1" target="_blank">$1</a> ', $ret );				
+			
+			// Parse any profile tags that may occur
+			$ret = preg_replace( '/[@]+([A-Za-z0-9-_]+)/', ' <a href="https://twitter.com/$1" target="_blank">$0</a> ', $ret );
+			
+			// Parse any hastags that may occur
+			$ret = preg_replace( '/[#]+([A-Za-z0-9-_]+)/', ' <a href="https://twitter.com/search?q=%23$1&src=hash" target="_blank">$0</a> ', $ret );
+			
+		}catch( Exception $e ){
+			
+			// there was an issue!
+			wp_die( $e->getMessage( ) );
+		}
+
+		// return our text
+		return $ret;
+
+	}
+
+	// format the post date like twitter does it
+	private static function format_post_date( $a ) : string {
+
+		// try
+		try {
+
+			// string NOW
+			$b = strtotime( "now" );
+			
+			// string the date/time stamp
+			$c = strtotime( $a );
+
+			// whats the different between the 2?
+			$d = $b - $c;
+
+			// hold our minutes
+			$minute = 60;
+
+			// hold our hours
+			$hour = $minute * 60;
+
+			// hold our days
+			$day = $hour * 24;
+
+			// hold our weeks
+			$week = $day * 7;
+
+			// if we're numeric and greater than 0...  format the string!
+			if( is_numeric( $d ) && $d > 0 ) {
+				if( $d < 3 ) return "right now";
+				if( $d < $minute ) return floor( $d ) . " seconds ago";
+				if( $d < $minute * 2 ) return "about 1 minute ago";
+				if( $d < $hour ) return floor( $d / $minute ) . " minutes ago";
+				if( $d < $hour * 2 ) return "about 1 hour ago";
+				if( $d < $day ) return floor( $d / $hour ) . " hours ago";
+				if( $d > $day && $d < $day * 2 ) return "yesterday";
+				if( $d < $day * 365 ) return floor( $d / $day ) . " days ago";
+				return "over a year ago";
+			}
+		} catch( Exception $e ) {
+
+			// there was an issue, die!
+            wp_die( $e -> getMessage( ) );
+		}
+	}
+
+}
