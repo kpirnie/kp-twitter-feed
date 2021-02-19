@@ -66,7 +66,7 @@ class KP_TF_Twitter {
 				$_ret = $this -> pull_the_feed( );
 
 				// now cache it in a transient
-				set_transient( $_key, $_ret, $this -> _cache_period );
+				set_transient( $_key, $_ret, intval( $this -> _cache_period ) );
 
 				// return the feed
 				return $_ret;

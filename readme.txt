@@ -5,7 +5,7 @@ Tags: twitter, twitter feed, twitter feed puller
 Requires at least: 4.7
 Tested up to: 5.6.1
 Requires PHP: 7.2
-Stable tag: 0.3.1
+Stable tag: 1.1.01
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -13,7 +13,7 @@ Twitter account feed puller shortcode and widget.
 
 == Description ==
 
-
+Creates a widget and shortcode fo displaying a twitter timeline feed from a user utilizing the Twitter API.
 
 == Installation ==
  
@@ -23,18 +23,30 @@ Twitter account feed puller shortcode and widget.
 
 == Configure ==
 
-
+Please see the documentation page once the plugin is installed and activated.
 
 == Frequently Asked Questions ==
  
-= Do I need this plugin if I already use a SMTP plugin? =
+= Can I display a timeline from someone other than my account? =
 
-Not necessarily.  This plugin is not meant to replace your sitewide SMTP mail sender, but rather gives you a way to utilize separate SMTP settings for each Gravity Form in your site.
+Yes.
+
+= Should I really use the cache? =
+
+Of course.  Like any API, Twitter's API has a hard limit of 100,000 requests per day.  If you exceed this limit, the feed will error out and cause issues on your site.
+
+I would recommend caching for at least 1 day... so 86400 seconds.
+
+= Can I retweet, or share from here? =
+
+No.  This is meant as a read-only display of a users timeline.  While all usage cases will vary, as an example, I use Twitter to post web hosting issues in my infrastructure, and then use this feed as a sort of "news reel".
 
 == Screenshots ==
  
-1. Settings 1
-2. Settings 2
+1. Settings
+2. widget
+3. shortcode
+4. Generic Display
 
 == Changelog ==
  
