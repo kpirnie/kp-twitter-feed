@@ -9,13 +9,11 @@ Stable tag: 0.3.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Individual form SMTP email sending settings.
+Twitter account feed puller shortcode and widget.
 
 == Description ==
 
-This plugin adds a new settings page for each form created, to allow configuration for sending emails through an SMTP mail server.  It gives you a way to have different SMTP server settings for each form you create.
 
-If you do not need it, you can simply leave the settings blank, and it will revert to the site's default mail sender.
 
 == Installation ==
  
@@ -25,18 +23,13 @@ If you do not need it, you can simply leave the settings blank, and it will reve
 
 == Configure ==
 
-1. Browse to the Gravity Form Admin, and click on Settings for the form.
-2. Click 
+
 
 == Frequently Asked Questions ==
  
 = Do I need this plugin if I already use a SMTP plugin? =
 
 Not necessarily.  This plugin is not meant to replace your sitewide SMTP mail sender, but rather gives you a way to utilize separate SMTP settings for each Gravity Form in your site.
-
-= Outlook 365 SMTP Settings are not working... HELP?! =
-
-Outlook 365 requires the From email address to be the exact same as the account used to authenticate.  Make sure you update your settings.
 
 == Screenshots ==
  

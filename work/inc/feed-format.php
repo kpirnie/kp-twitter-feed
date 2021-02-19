@@ -27,7 +27,8 @@ class KP_TF_Feed_Formatter {
                 $name = $_the_feed[$i]['user']['name'];
                 $date = $_the_feed[$i]['created_at'];
                 $text = $_the_feed[$i]['text'];
-                $profimag = ( empty( $_SERVER['HTTPS'] ) ) ? $_the_feed[$i]['user']['profile_image_url']: $_the_feed[$i]['user']['profile_image_url_https'];
+                $profile = $_the_feed[$i]['user']['screen_name'];
+                $profimag = ( empty( $_SERVER['HTTPS'] ) ) ? $_the_feed[$i]['user']['profile_image_url'] : $_the_feed[$i]['user']['profile_image_url_https'];
                 
                 // wrap the tweet
                 $_ret .= '<article class="twitter-feed-item">';
@@ -38,14 +39,14 @@ class KP_TF_Feed_Formatter {
                 // do we need to show the profile avatar?
                 if( $_show_avatar ) { 
                     $_ret .= '		<div class="twitter-feed-avatar-wrapper">';
-                    $_ret .= '			<img class="twitter-feed-avatar" data-avatar="src" alt="' . $name . '" src="' . $profimag . '">';
+                    $_ret .= '			<img class="twitter-feed-avatar" data-avatar="src" alt="' . esc_attr( $name ) . '" src="' . esc_url( $profimag ) . '">';
                     $_ret .= '		</div>';
                 }
 
                 // do we need to show the profile link?
                 if( $_show_profile ) {
                     $_ret .= '		<div class="twitter-feed-profile-wrapper">';
-                    $_ret .= '			<h5 class="twitter-feed-profile" data-user_name="text"><a href="https://twitter.com/' . get_tf_option( 'account' ) . '" target="_blank">' . $name . '</a></h5>';
+                    $_ret .= '			<h5 class="twitter-feed-profile" data-user_name="text"><a href="'. esc_url( 'https://twitter.com/' . $profile ) . '" target="_blank">' . $name . '</a></h5>';
                     $_ret .= '		</div>';
                 }
 

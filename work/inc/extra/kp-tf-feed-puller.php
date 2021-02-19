@@ -78,7 +78,6 @@ class KP_TF_Twitter {
         }
     }
 
-
 	// authorize us to be able to pull the feed
 	private function auth_feed( ) : string {
 
