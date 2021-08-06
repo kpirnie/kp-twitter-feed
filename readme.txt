@@ -1,10 +1,10 @@
 === Plugin Name ===
 Contributors: kevp75
-Donate link: https://paypal.me/getyou
+Donate link: https://paypal.me/kevinpirnie
 Tags: twitter, twitter feed, twitter feed puller
-Requires at least: 4.7
-Tested up to: 5.6.1
-Requires PHP: 7.2
+Requires at least: 5.5
+Tested up to: 5.8
+Requires PHP: 7.3
 Stable tag: 1.1.01
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -13,7 +13,7 @@ Twitter account feed puller shortcode and widget.
 
 == Description ==
 
-Creates a widget and shortcode fo displaying a twitter timeline feed from a user utilizing the Twitter API.
+Creates a widget and shortcode for displaying a twitter timeline feed from a user utilizing the Twitter API.
 
 == Installation ==
  
@@ -29,7 +29,7 @@ Please see the documentation page once the plugin is installed and activated.
  
 = Can I display a timeline from someone other than my account? =
 
-Yes.
+Yes.  Please make sure you get their permission before doing so.
 
 = Should I really use the cache? =
 
