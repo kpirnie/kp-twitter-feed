@@ -1,3 +1,22 @@
+/**
+ * Twitter Instructions
+ * Create Project, or utilize Standard App
+ * 		If you selected Standard App, we can only use the API v1.1
+ * Create App
+ * 	Name It
+ * 	Copy Bearer Token
+ * 		Copy API Key, API Secret 
+ * 	Keep App Settings as READ ONLY, with NO Authentication Settings set.
+ * Click the new App
+ * 	"Click Keys and Tokens"
+ * 		Next to "Access Token and Secret", click "Generate"
+ * 		Copy Access Token and Access Secret
+ */
+// API KEY: gUWZQs6uwyvgeUSEeuVK77jLw
+// API SECRET: qAJSGLBFvSCFO0gXx88QZqOws3ypNF75dxD8ile2kughlW2WbK
+// BEARER TOKEN: AAAAAAAAAAAAAAAAAAAAABjTSQEAAAAAcYfYXYNxPSO4z9kq4hZ1CX%2FFxFM%3De8eKnP2cb3ASjH2W1j5iRLIo3awuDoI3T7BWy1gb76cMxIJtdt
+// ACCESS TOKEN: 1539345925-nzdNEduoBtz2CSKpEq4hhBb00tyPaUkwpkQTLoz
+// ACCESS SECRET: nbIILwY2dKW95CHpYsRtO3QerXo6q1rb6cQ6uw4HUBehh
 === Plugin Name ===
 Contributors: kevp75
 Donate link: https://paypal.me/kevinpirnie
@@ -5,7 +24,7 @@ Tags: twitter, twitter feed, twitter feed puller
 Requires at least: 5.5
 Tested up to: 5.8
 Requires PHP: 7.3
-Stable tag: 1.1.01
+Stable tag: 2.0.01
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -49,6 +68,14 @@ No.  This is meant as a read-only display of a users timeline.  While all usage 
 4. Generic Display
 
 == Changelog ==
- 
+
+= 2.0.01 =
+* Replace field framework
+* Implement v2 api in addition to existing v1.1
+* Implement additional CSS config for feed display, and modify shortcode accordingly
+* Implement true uninstall
+* Force minimum PHP 7.3
+* Disable network activation
+
 = 1.1.01 =
 * First public release

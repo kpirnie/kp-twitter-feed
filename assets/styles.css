@@ -1,0 +1,14 @@
+.csf-nav-background, .csf-tab-item, .csf-theme-dark .csf-nav ul li a,
+.csf-theme-dark .csf-header-inner, .csf-theme-dark .csf-footer {
+    background: #01123c !important;
+}
+.csf-save, .csf-tab-expanded, .csf-nav ul li a.csf-active, .csf-theme-dark .csf-search input,
+.csf-theme-dark .csf-expand-all {
+    background: #2d7696 !important;
+}
+.csf-theme-dark .csf-header-inner h1 small {
+    color: #2d7696 !important;
+}
+.csf-theme-dark .csf-search input, .csf-theme-dark .csf-search input::placeholder {
+    color:#fff !important;
+}

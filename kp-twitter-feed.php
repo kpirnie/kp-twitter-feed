@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 Plugin Name:  KP Twitter Feed
 Plugin URI:   https://kevinpirnie.com
 Description:  Creates a widget and shortcode for displaying a twitter timeline feed from a user utilizing the Twitter API.
-Version:      1.1.01
+Version:      2.0.01
 Author:       Kevin C Pirnie
 Author URI:   https://kevinpirnie.com
 License:      GPLv3

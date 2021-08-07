@@ -4,94 +4,108 @@
 defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
 
 // Plugin Activation
-register_activation_hook( KPTF_DIRNAME . '/' . KPTF_FILENAME, function( ) {
+register_activation_hook( KPTF_DIRNAME . '/' . KPTF_FILENAME, function( $_network ) : void {
 
-	// nothing really needed here	
+	// check the PHP version, and deny if lower than 7.3
+	if ( version_compare( PHP_VERSION, '7.3', '<=' ) ) {
+
+		// it is, so throw and error message and exit
+		wp_die( __( '<h1>PHP To Low</h1><p>Due to the nature of this plugin, it cannot be run on lower versions of PHP.</p><p>Please contact your hosting provider to upgrade your site to at least version 7.3.</p>' ), 
+			__( 'Cannot Activate: PHP To Low' ),
+			array(
+				'back_link' => true,
+			) );
+
+	}
+
+	// check if we tried to network activate this plugin
+	if( is_multisite( ) && $_network ) {
+
+		// we did, so... throw an error message and exit
+		wp_die( 
+			__( '<h1>Cannot Network Activate</h1><p>Due to the nature of this plugin, it cannot be network activated.</p><p>Please go back, and activate inside your subsites.</p>' ), 
+			__( 'Cannot Network Activate' ),
+			array(
+				'back_link' => true,
+			) 
+		);
+	}
+
 } );
 
 // Plugin De-Activation
-register_deactivation_hook( KPTF_DIRNAME . '/' . KPTF_FILENAME, function( ) {
+register_deactivation_hook( KPTF_DIRNAME . '/' . KPTF_FILENAME, function( ) : void {
 
-	// dump our CPT
+	// nothing really needed here
+	
 } );
 
-// Plugin Includes
-foreach ( scandir( KPTF_PATH . '/work/inc' ) as $filename ) {
+// setup our autoload
+spl_autoload_register( function( $_cls ) : void {
 
-    // gather the path
-    $path = KPTF_PATH . '/work/inc/' . $filename;
-    
-    // if what we found is indeed a file
-	if ( is_file( $path ) ) {
+	// reformat the class name to match the file name for inclusion
+	$_class = strtolower( str_ireplace( '_', '-', $_cls ) );
 
-        // include it
-		include_once ( $path );
+	// check if we're in CLI or not
+	if( defined( 'WP_CLI' ) ) {
+
+		// we are, so let's pull the CLI classes
+		$_path = KPTF_PATH . '/cli/work/' . $_class . '.php';
+	} else {
+
+		// we're not, so let's pull the non-cli classes
+		$_path = KPTF_PATH . '/work/inc/' . $_class . '.php';
 	}
-}
+
+	// if the file exists
+	if( file_exists( $_path ) ) {
+
+		// include it once
+		include_once( $_path );
+	}
+
+} );
 
 // if this plugin is installed and active
 if( in_array( KPTF_DIRNAME . '/' . KPTF_FILENAME, apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
 
-	// load in our Carbon Fields library
-	add_action( 'after_setup_theme', function( ) {
+	// enqueue our admin scripts and styles
+	add_action( 'admin_enqueue_scripts', function( ) : void {
 
-		// only load if it's already non-existent
-		if( ! class_exists( 'Carbon_Fields\Carbon_Fields' ) ) {
+		// make sure all the media stuff is fired off
+		wp_enqueue_media( );
 
-			// require the autoloader
-			require_once( KPTF_PATH . '/vendor/autoload.php' );
+		// enqueue our stylesheet
+		wp_enqueue_style( 'kptf_admin_css', plugins_url( 'assets/styles.css', dirname( __FILE__, 1 ) ) );
+		
+		// enqueue our script
+		wp_enqueue_script( 'kptf_admin_js', plugins_url( 'assets/scripts.js', dirname( __FILE__, 1 ) ) );
 
-			// boot Carbon Fields
-			\Carbon_Fields\Carbon_Fields::boot( );
+	}, PHP_INT_MAX );  
+
+	// hook into the plugin loaded
+	add_action( 'csf_loaded', function( ) : void {
+
+		// create the settings as well as the menu pages
+		$_settings = new KPTF_Settings( );
+		$_settings -> kp_tf_settings( );
+
+		// clean it up
+		unset( $_settings );
+
+	}, PHP_INT_MAX );
+
+	// hook into the wp_loaded action
+	add_action( 'wp_loaded', function( ) {
+
+		if( ! is_admin( ) ) {
+
+			echo '<textarea style="width:100%;" rows="20">';
+			var_dump( KPTF_Common::render_the_feed( ) );
+			echo '</textarea>';
 
 		}
 
 	}, PHP_INT_MAX );
-
-	// fire up the admin
-	add_action( 'carbon_fields_register_fields', function( ) {
-
-		// fire up the admin
-		$_admin = new KP_TF_Settings( );
-
-		// add our settings page
-		$_admin -> kp_tf_init_settings( );
-
-	}, PHP_INT_MAX );
-
-	// hook into the admin head for adding in the shortcode javascript for injecting the button into the editors
-	add_action( 'admin_head', function( ) {
-
-		// add in the editor buttons
-		$_eb = new KP_TF_Editor( );
-		$_eb -> kp_tf_add_editor_buttons( );
-
-	} );
-
-	// fire up the rest
-	add_action( 'init', function( ) {
-
-		// add in the shortcode
-		$_sc = new KP_TF_Shortcodes( );
-		$_sc -> kp_tf_add_shortcodes( );
-
-	}, PHP_INT_MAX );
-
-	// hook into the widgets to add ours
-	add_action( 'after_setup_theme', function() {
-
-		// add in the widget
-		$_w = new KP_TF_Widgets( );
-		$_w -> kp_tf_add_widgets( );
-
-	}, PHP_INT_MAX );
-
-}
-
-// let's get a common method to grab our options with
-function get_tf_option( string $_name ) {
-
-	// return the option properly formatted ;)
-	return ( get_option( '_kp_tf_' . $_name ) ) ?? null;
 
 }
