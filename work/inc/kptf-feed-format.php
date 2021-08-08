@@ -10,95 +10,151 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
     class KPTF_Feed_Format {
 
         // the actual feed renderer
-        public function kptf_render_feed( ) : string {
+        public function kptf_render_feed( array $_args = array( ) ) : string {
 
             // hold the returnable string
             $_ret = '';
 
-            // get the feed
-            $_the_feed = KPTF_Common::get_feed( );
+            // ******************************************************************
+            // These are the settings/arguments.  
+            // If they do not exist in the arguments, first; pull them from settings
 
-            // 
+            $_account = sanitize_text_field( ( $_args['user_profile'] ) ?? ( KPTF_Common::get_the_option( 'user_profile' ) ) ?? 'kevin_pirnie' );
+            $_post_count = intval( ( $_args['post_count'] ) ?? ( KPTF_Common::get_the_option( 'post_count' ) ) ?? 5 ); // int
+            $_render_type = intval( ( $_args['render_type'] ) ?? ( KPTF_Common::get_the_option( 'render_type' ) ) ?? 1 ); // int
+            $_show_profile = filter_var( ( $_args['render_show_profile'] ) ?? ( KPTF_Common::get_the_option( 'render_show_profile' ) ) ?? true, FILTER_VALIDATE_BOOLEAN ); // bool
+            $_show_avatar = filter_var( ( $_args['render_show_avatar'] ) ?? ( KPTF_Common::get_the_option( 'render_show_avatar' ) ) ?? true, FILTER_VALIDATE_BOOLEAN ); // bool
+            $_process_links = filter_var( ( $_args['render_process_links'] ) ?? ( KPTF_Common::get_the_option( 'render_process_links' ) ) ?? true, FILTER_VALIDATE_BOOLEAN ); // bool
+            $_header_container_class = esc_attr( ( $_args['render_header_container_class'] ) ?? ( KPTF_Common::get_the_option( 'render_header_container_class' ) ) ?? '' ); // string
+            $_container_class = esc_attr( ( $_args['render_container_class'] ) ?? ( KPTF_Common::get_the_option( 'render_container_class' ) ) ?? '' ); // string
+            $_item_container_class = esc_attr( ( $_args['render_item_container_class'] ) ?? ( KPTF_Common::get_the_option( 'render_item_container_class' ) ) ?? '' ); // string
+            $_profile_container_class = esc_attr( ( $_args['render_profile_container_class'] ) ?? ( KPTF_Common::get_the_option( 'render_profile_container_class' ) ) ?? '' ); // string
+            $_profile_class = esc_attr( ( $_args['render_profile_class'] ) ?? ( KPTF_Common::get_the_option( 'render_profile_class' ) ) ?? '' ); // string
+            $_avatar_container_class = esc_attr( ( $_args['render_avatar_container_class'] ) ?? ( KPTF_Common::get_the_option( 'render_avatar_container_class' ) ) ?? '' ); // string
+            $_avatar_class = esc_attr( ( $_args['render_avatar_class'] ) ?? ( KPTF_Common::get_the_option( 'render_avatar_class' ) ) ?? '' ); // string
+            $_text_container_class = esc_attr( ( $_args['render_text_container_class'] ) ?? ( KPTF_Common::get_the_option( 'render_text_container_class' ) ) ?? '' ); // string
+            $_date_container_class = esc_attr( ( $_args['render_date_container_class'] ) ?? ( KPTF_Common::get_the_option( 'render_date_container_class' ) ) ?? '' ); // string
+            $_date_class = esc_attr( ( $_args['render_date_class'] ) ?? ( KPTF_Common::get_the_option( 'render_date_class' ) ) ?? '' ); // string
+
+            // ******************************************************************
+
+            // get the feed
+            $_the_feed = KPTF_Common::get_feed( $_post_count, $_account );
+
+            // check and see if the feed is empty
+            if( empty( $_the_feed ) ) {
+
+                // it is, so let's return an empty string
+                return '';
+
+            }
 
             // get a count of the items returned
             $_tCt = count( $_the_feed );
 
-            // if we have items...
-            if( $_tCt > 0 ) {
+            // if this count is higher than the configured ccount
+            if( $_tCt >= $_post_count ) {
 
-                // wrap our feed
-                $_ret .= '<section class="twitter-feed-block">';
+                // return the configured count
+                $_tCt = $_post_count;
+            }
 
-                // loop over the items
-                for ( $i = 0; $i < $_tCt; ++ $i ) {
+            // format the type of list we're rendering
+            if( $_render_type == 1 ) {
 
-                    // setup some of our variables
-                    $name = $_the_feed[$i]['user']['name'];
-                    $date = $_the_feed[$i]['created_at'];
-                    $text = $_the_feed[$i]['text'];
-                    $profile = $_the_feed[$i]['user']['screen_name'];
-                    $profimag = ( empty( $_SERVER['HTTPS'] ) ) ? $_the_feed[$i]['user']['profile_image_url'] : $_the_feed[$i]['user']['profile_image_url_https'];
-                    
-                    // wrap the tweet
-                    $_ret .= '<article class="twitter-feed-item">';
+                // list
+                $_parent = 'ul';
+                $_child = 'li';
 
-                    // start the tweet header
-                    $_ret .= '	<div class="twitter-feed-header">';
+            } else {
 
-                    // do we need to show the profile avatar?
-                    if( $_show_avatar ) { 
-                        $_ret .= '		<div class="twitter-feed-avatar-wrapper">';
-                        $_ret .= '			<img class="twitter-feed-avatar" data-avatar="src" alt="' . esc_attr( $name ) . '" src="' . esc_url( $profimag ) . '">';
-                        $_ret .= '		</div>';
-                    }
+                // container
+                $_parent = 'section';
+                $_child = 'article';
 
-                    // do we need to show the profile link?
-                    if( $_show_profile ) {
-                        $_ret .= '		<div class="twitter-feed-profile-wrapper">';
-                        $_ret .= '			<h5 class="twitter-feed-profile" data-user_name="text"><a href="'. esc_url( 'https://twitter.com/' . $profile ) . '" target="_blank">' . $name . '</a></h5>';
-                        $_ret .= '		</div>';
-                    }
+            }
+
+            // wrap our feed, and inject the class from our arguments
+            $_ret .= '<' . $_parent . ' class="' . $_container_class . '">';
+
+            // loop over the items
+            for ( $i = 0; $i < $_tCt; ++ $i ) {
+
+                // setup some of our variables
+                $name = $_the_feed[$i]['user']['name'];
+                $date = $_the_feed[$i]['created_at'];
+                $text = $_the_feed[$i]['text'];
+                $profile = $_the_feed[$i]['user']['screen_name'];
+                $profimag = ( empty( $_SERVER['HTTPS'] ) ) ? $_the_feed[$i]['user']['profile_image_url'] : $_the_feed[$i]['user']['profile_image_url_https'];
+                
+                // wrap the tweet
+                $_ret .= '<' . $_child . ' class="' . $_item_container_class . '">';
+
+                // if the profile and/or avatar are allowed, render a header
+                if( $_show_profile || $_show_avatar ) {
+
+                    // start the item header
+                    $_ret .= '	<div class="' . $_header_container_class . '">';
+
+                }
+
+                // do we need to show the profile avatar?
+                if( $_show_avatar ) { 
+                    $_ret .= '		<div class="' . $_avatar_container_class . '">';
+                    $_ret .= '			<img class="' . $_avatar_class .'" data-avatar="src" alt="' . esc_attr( $name ) . '" src="' . esc_url( $profimag ) . '">';
+                    $_ret .= '		</div>';
+                }
+
+                // do we need to show the profile link?
+                if( $_show_profile ) {
+                    $_ret .= '		<div class="' . $_profile_container_class . '">';
+                    $_ret .= '			<h5 class="' . $_profile_class . '" data-user_name="text"><a href="'. esc_url( 'https://twitter.com/' . $profile ) . '" target="_blank">' . $name . '</a></h5>';
+                    $_ret .= '		</div>';
+                }
+
+                // if the profile and/or avatar are allowed, render a header
+                if( $_show_profile || $_show_avatar ) {
 
                     // end the tweet header
                     $_ret .= '	</div>';
-
-                    // start the tweet content
-                    $_ret .= '	<div class="twitter-feed-content">';
-
-                    // are we processing the feed links?
-                    if( $_process_links ) {
-
-                        // yep, process the text 
-                        $_ret .= '		' . $this -> format_links( $text ); 
-                    } else {
-
-                        // nope, just append it
-                        $_ret .= '		' . $text;
-                    }					
-
-                    // end the tweet content
-                    $_ret .= '	</div>';
-                    
-                    // start the footer
-                    $_ret .= '	<div class="twitter-feed-footer">';
-
-                    // the footer content
-                    $_ret .= '		<time class="twitter-feed-footer-posted" data-date="text" data-datetime="datetime" datetime="' . $date . '">';
-                    $_ret .= '			' . $this -> format_the_date( $date );
-                    $_ret .= '		</time>';
-
-                    // end the footer
-                    $_ret .= '	</div>';
-                                        
-                    // end the tweet wrapper
-                    $_ret .= '</article>';
                     
                 }
 
-                // end our wrapper
-                $_ret .= '</section>';
+                // start the tweet content
+                $_ret .= '	<div class="' . $_text_container_class . '">';
 
+                // are we processing the feed links?
+                if( $_process_links ) {
+
+                    // yep, process the text 
+                    $_ret .= '		' . $this -> format_links( $text ); 
+                } else {
+
+                    // nope, just append it
+                    $_ret .= '		' . $text;
+                }					
+
+                // end the tweet content
+                $_ret .= '	</div>';
+                
+                // start the footer
+                $_ret .= '	<div class="' . $_date_container_class . '">';
+
+                // the footer content
+                $_ret .= '		<time class="' . $_date_class . '" data-date="text" data-datetime="datetime" datetime="' . $date . '">';
+                $_ret .= '			' . $this -> format_the_date( $date );
+                $_ret .= '		</time>';
+
+                // end the footer
+                $_ret .= '	</div>';
+                                    
+                // end the tweet wrapper
+                $_ret .= '</' . $_child . '>';
+                    
             }
+
+            // end our wrapper
+            $_ret .= '</' . $_parent . '>';
 
             // clean up the return
             unset( $_the_feed );

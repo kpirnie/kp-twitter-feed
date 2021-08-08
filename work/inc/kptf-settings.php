@@ -96,14 +96,14 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
         }
 
         // create the styling settings
-        protected function kptf_create_styling_settings( ) : array {
+        public function kptf_create_styling_settings( bool $_in_sc = false ) : array {
 
             // return an array of the settings
             return array(
 
                 // how many articles do we want
                 array(
-                    'id' => 'kp_tf_post_count',
+                    'id' => ( $_in_sc ) ? 'post_count' : 'kp_tf_post_count',
                     'type' => 'number',
                     'title' => __( 'Post Count' ),
                     'minimum' => 5,
@@ -114,7 +114,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
 
                 // render as list or containers
                 array(
-                    'id' => 'kp_tf_render_type',
+                    'id' => ( $_in_sc ) ? 'render_type' : 'kp_tf_render_type',
                     'type' => 'radio',
                     'options' => array(
                         1 => __( 'List' ),
@@ -128,7 +128,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
 
                 // show the profile?
                 array(
-                    'id' => 'kp_tf_render_show_profile',
+                    'id' => ( $_in_sc ) ? 'render_show_profile' : 'kp_tf_render_show_profile',
                     'type' => 'switcher',
                     'title' => __( 'Show Profile?' ),
                     'desc' => __( 'Do you want to show the tweet\'s username and link to their profile?' ),
@@ -137,17 +137,17 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
 
                 // show the user's avatar?
                 array(
-                    'id' => 'kp_tf_render_show_avatar',
+                    'id' => ( $_in_sc ) ? 'render_show_avatar' : 'kp_tf_render_show_avatar',
                     'type' => 'switcher',
                     'title' => __( 'Show Avatar?' ),
                     'desc' => __( 'Do you want to show the tweet\'s user\'s avatar?' ),
                     'default' => true,
-                    'dependency' => array( 'kp_tf_render_show_profile', '==', true ),
+                    'dependency' => array( ( $_in_sc ) ? 'render_show_profile' : 'kp_tf_render_show_profile', '==', true ),
                 ),
 
                 // process links in the posts?
                 array(
-                    'id' => 'kp_tf_render_process_links',
+                    'id' => ( $_in_sc ) ? 'render_process_links' : 'kp_tf_render_process_links',
                     'type' => 'switcher',
                     'title' => __( 'Process Links?' ),
                     'desc' => __( 'Do you want to process and format the links in the posts? (this will properly format the links for links, tags, and hastags)' ),
@@ -156,24 +156,23 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                 
                 // container class
                 array(
-                    'id' => 'kp_tf_render_container_class',
+                    'id' => ( $_in_sc ) ? 'render_container_class' : 'kp_tf_render_container_class',
                     'type' => 'text',
                     'title' => __( 'Container Class(es)' ),
                     'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
                 ),
 
-                // list class (if list)
+                // header container class
                 array(
-                    'id' => 'kp_tf_render_list_class',
+                    'id' => ( $_in_sc ) ? 'render_header_container_class' : 'kp_tf_render_header_container_class',
                     'type' => 'text',
-                    'title' => __( 'List Class(es)' ),
-                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
-                    'dependency' => array( 'kp_tf_render_type', '==', 1 ),
+                    'title' => __( 'Header Container Class(es)' ),
+                    'desc' => __( 'Add any extra space-delimited CSS classes you would like. This is only applicable if either the profile or avatar are shown.' ),
                 ),
 
                 // item container class
                 array(
-                    'id' => 'kp_tf_render_item_container_class',
+                    'id' => ( $_in_sc ) ? 'render_item_container_class' : 'kp_tf_render_item_container_class',
                     'type' => 'text',
                     'title' => __( 'Item Container Class(es)' ),
                     'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
@@ -181,43 +180,43 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
 
                 // profile container class (if allowed)
                 array(
-                    'id' => 'kp_tf_render_profile_container_class',
+                    'id' => ( $_in_sc ) ? 'render_profile_container_class' : 'kp_tf_render_profile_container_class',
                     'type' => 'text',
                     'title' => __( 'Profile Container Class(es)' ),
                     'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
-                    'dependency' => array( 'kp_tf_render_show_profile', '==', true ),
+                    'dependency' => array( ( $_in_sc ) ? 'render_show_profile' : 'kp_tf_render_show_profile', '==', true ),
                 ),
 
                 // profile class (if allowed)
                 array(
-                    'id' => 'kp_tf_render_profile_class',
+                    'id' => ( $_in_sc ) ? 'render_profile_class' : 'kp_tf_render_profile_class',
                     'type' => 'text',
                     'title' => __( 'Profile Class(es)' ),
                     'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
-                    'dependency' => array( 'kp_tf_render_show_profile', '==', true ),
+                    'dependency' => array( ( $_in_sc ) ? 'render_show_profile' : 'kp_tf_render_show_profile', '==', true ),
                 ),
 
                 // avatar container class (if allowed)
                 array(
-                    'id' => 'kp_tf_render_avatar_container_class',
+                    'id' => ( $_in_sc ) ? 'render_avatar_container_class' : 'kp_tf_render_avatar_container_class',
                     'type' => 'text',
                     'title' => __( 'Avatar Container Class(es)' ),
                     'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
-                    'dependency' => array( 'kp_tf_render_show_avatar', '==', true ),
+                    'dependency' => array( ( $_in_sc ) ? 'render_show_avatar' : 'kp_tf_render_show_avatar', '==', true ),
                 ),
 
                 // avatar class (if allowed)
                 array(
-                    'id' => 'kp_tf_render_avatar_class',
+                    'id' => ( $_in_sc ) ? 'render_avatar_class' : 'kp_tf_render_avatar_class',
                     'type' => 'text',
                     'title' => __( 'Avatar Class(es)' ),
                     'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
-                    'dependency' => array( 'kp_tf_render_show_avatar', '==', true ),
+                    'dependency' => array( ( $_in_sc ) ? 'render_show_avatar' : 'kp_tf_render_show_avatar', '==', true ),
                 ),
 
                 // tweet text container class
                 array(
-                    'id' => 'kp_tf_render_text_container_class',
+                    'id' => ( $_in_sc ) ? 'render_text_container_class' : 'kp_tf_render_text_container_class',
                     'type' => 'text',
                     'title' => __( 'Tweet Text Class(es)' ),
                     'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
@@ -225,7 +224,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
 
                 // tweet date container class
                 array(
-                    'id' => 'kp_tf_render_date_container_class',
+                    'id' => ( $_in_sc ) ? 'render_date_container_class' : 'kp_tf_render_date_container_class',
                     'type' => 'text',
                     'title' => __( 'Date Container Class(es)' ),
                     'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
@@ -233,7 +232,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
 
                 // tweet date class
                 array(
-                    'id' => 'kp_tf_render_date_class',
+                    'id' => ( $_in_sc ) ? 'render_date_class' : 'kp_tf_render_date_class',
                     'type' => 'text',
                     'title' => __( 'Date Class(es)' ),
                     'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
@@ -290,10 +289,10 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                 // API Access Secret
                 array(
                     'id' => 'kp_tf_bearer_token',
-                    'type' => 'text',
+                    'type' => 'api_token',
                     'title' => __( 'Bearer Token' ),
                     'desc' => __( 'Please be very careful inputting this, while we will make every effort to encrypt this while storing it in your sites database, nothing is fool proof.' ),
-                    'attributes' => array( 'type' => 'password' ),
+                    'sanitize' => array( $this, 'enc_token' ),
                 ),                
 
                 // user profile to pull
@@ -316,6 +315,14 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                 ),
 
             );
+
+        }
+
+        // sanitization function for the api_token field
+        public function enc_token( $_val ) : string {
+
+            // return the encrypted string
+            return KPTF_Common::kp_encrypt( $_val );
 
         }
 

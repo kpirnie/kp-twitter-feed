@@ -10,24 +10,24 @@ if( ! class_exists( 'KPTF_Common' ) ) {
     class KPTF_Common {
 
         // a static function to return the rendered feed
-        public static function render_the_feed( ) : string {
+        public static function render_the_feed( array $_args = array( ) ) : string {
 
             // fire up the feed class
             $_feed = new KPTF_Feed_Format( );
 
             // return the feed from the puller
-            return $_feed -> kptf_render_feed( );
+            return $_feed -> kptf_render_feed( $_args );
 
         }
 
         // a static function to grap our feed
-        public static function get_feed( ) : array {
+        public static function get_feed( $_count = 5, $_account = 'kevin_pirnie' ) : array {
 
             // fire up the feed class
             $_feed = new KPTF_Feed_Puller( );
 
             // return the feed from the puller
-            return $_feed -> get_the_feed( );
+            return $_feed -> get_the_feed( $_count, $_account );
 
         }
 
@@ -50,6 +50,9 @@ if( ! class_exists( 'KPTF_Common' ) ) {
         // a static function to encrypt stored keys
         public static function kp_encrypt( ?string $_str ) : string {
 
+            // just a string to generate some keys for
+            $_p_key = 'KevinPirnie1975';
+
             // hold our return
             $_ret = '';
 
@@ -65,11 +68,11 @@ if( ! class_exists( 'KPTF_Common' ) ) {
                 // the encryption method
                 $_enc_method = "AES-256-CBC";
 
-                // generate a key based on the SECURE_AUTH_KEY from wp-config.php
-                $_key = hash( 'sha256', SECURE_AUTH_KEY );
+                // generate a key based on the _p_key
+                $_key = hash( 'sha256', $_p_key );
 
-                // generate an initialization vector based on the SECURE_AUTH_SALT from wp-config.php
-                $_iv = substr( hash( 'sha256', SECURE_AUTH_SALT ), 0, 16 );
+                // generate an initialization vector based on the _p_key
+                $_iv = substr( hash( 'sha256', $_p_key ), 0, 16 );
 
                 // return the base64 encoded version of our encrypted string
                 $_ret = base64_encode( openssl_encrypt( $_str, $_enc_method, $_key, 0, $_iv ) );
@@ -83,6 +86,9 @@ if( ! class_exists( 'KPTF_Common' ) ) {
 
         // a static function to decrypt stored keys
         public static function kp_decrypt( ?string $_str ) : string {
+
+            // just a string to generate some keys for
+            $_p_key = 'KevinPirnie1975';
 
             // hold our return
             $_ret = '';
@@ -99,11 +105,11 @@ if( ! class_exists( 'KPTF_Common' ) ) {
                 // the encryption method
                 $_enc_method = "AES-256-CBC";
 
-                // generate a key based on the SECURE_AUTH_KEY from wp-config.php
-                $_key = hash( 'sha256', SECURE_AUTH_KEY );
+                // generate a key based on the _p_key
+                $_key = hash( 'sha256', $_p_key );
 
-                // generate an initialization vector based on the SECURE_AUTH_SALT from wp-config.php
-                $_iv = substr( hash( 'sha256', SECURE_AUTH_SALT ), 0, 16 );
+                // generate an initialization vector based on the _p_key
+                $_iv = substr( hash( 'sha256', $_p_key ), 0, 16 );
 
                 // return the decrypted string
                 $_ret = openssl_decrypt( base64_decode( $_str ), $_enc_method, $_key, 0, $_iv );

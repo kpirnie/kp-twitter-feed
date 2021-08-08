@@ -12,3 +12,8 @@
 .csf-theme-dark .csf-search input, .csf-theme-dark .csf-search input::placeholder {
     color:#fff !important;
 }
+.csf-field-api_token input {
+    width: 50%;
+    max-width: 100%;
+    margin: 0;
+}

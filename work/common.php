@@ -46,15 +46,15 @@ spl_autoload_register( function( $_cls ) : void {
 	// reformat the class name to match the file name for inclusion
 	$_class = strtolower( str_ireplace( '_', '-', $_cls ) );
 
-	// check if we're in CLI or not
-	if( defined( 'WP_CLI' ) ) {
+	// set the class file path
+	$_path = KPTF_PATH . '/work/inc/' . $_class . '.php';
 
-		// we are, so let's pull the CLI classes
-		$_path = KPTF_PATH . '/cli/work/' . $_class . '.php';
-	} else {
+	// if we need our custom field
+	if( $_class == 'csf-field-api-token' ) {
 
-		// we're not, so let's pull the non-cli classes
-		$_path = KPTF_PATH . '/work/inc/' . $_class . '.php';
+		// set the path
+		$_path = KPTF_PATH . '/work/inc/kptf-token-field.php';
+
 	}
 
 	// if the file exists
@@ -95,17 +95,34 @@ if( in_array( KPTF_DIRNAME . '/' . KPTF_FILENAME, apply_filters( 'active_plugins
 
 	}, PHP_INT_MAX );
 
-	// hook into the wp_loaded action
-	add_action( 'wp_loaded', function( ) {
+	// widgets
 
-		if( ! is_admin( ) ) {
+	// hook into the plugins_loaded action
+	add_action( 'plugins_loaded', function( ) {
 
-			echo '<textarea style="width:100%;" rows="20">';
-			var_dump( KPTF_Common::render_the_feed( ) );
-			echo '</textarea>';
+		// configure and build our shorcoder
+		$_sc = new KPTF_Shortcoder( );
 
-		}
+		// build out shortcoder
+		$_sc -> kp_tf_shortcoder( );
+
+		// clean up
+		unset( $_sc );
 
 	}, PHP_INT_MAX );
 
+	// hook into the initialization action
+	add_action( 'init', function( ) {
+
+		// process our shortcodes for the front-end
+		$_sc = new KPTF_Shortcoder( );
+
+		// render the shortcode
+		$_sc -> kp_tf_render_shortcode( );
+
+		// clean up
+		unset( $_sc );
+
+	}, PHP_INT_MAX );
+	
 }

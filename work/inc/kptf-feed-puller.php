@@ -43,19 +43,19 @@ if( ! class_exists( 'KPTF_Feed_Puller' ) ) {
             // get the bearer token
             $this -> _bearer_token = ( KPTF_Common::get_the_option( 'bearer_token' ) ) ?? null;
 
-            // get the user profile, default to mine
-            $this -> _user_profile = ( KPTF_Common::get_the_option( 'user_profile' ) ) ?? 'kevin_pirnie';
-            
             // get the cache length, default to 3600
             $this -> _cache_length = ( KPTF_Common::get_the_option( 'cache_length' ) ) ?? 3600;
-
-            // get the number of items to return, default to 5
-            $this -> _post_count = ( KPTF_Common::get_the_option( 'post_count' ) ) ?? 5;
 
         }
 
         // pull our feed
-        public function get_the_feed( ) : array {
+        public function get_the_feed( $_count = 5, $_account = 'kevin_pirnie' ) : array {
+
+            // set the local count variable
+            $this -> _post_count = $_count;
+
+            // set the local account variable
+            $this -> _user_profile = $_account;
 
             // make sure we are properly configured
             if( ! KPTF_Common::api_configured( ) ) {
@@ -113,7 +113,7 @@ if( ! class_exists( 'KPTF_Feed_Puller' ) ) {
             $_params = array( 
                 'sslverify' => false, 
                 'headers' => array( 
-                    'Authorization' => 'Bearer ' . $this -> _bearer_token, 
+                    'Authorization' => 'Bearer ' . KPTF_Common::kp_decrypt( $this -> _bearer_token ), 
                     'Accept' => 'application/json'
                 ),
             );
