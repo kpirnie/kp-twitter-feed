@@ -88,27 +88,30 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
                 $profimag = ( empty( $_SERVER['HTTPS'] ) ) ? $_the_feed[$i]['user']['profile_image_url'] : $_the_feed[$i]['user']['profile_image_url_https'];
                 
                 // wrap the tweet
-                $_ret .= '<' . $_child . ' class="' . $_item_container_class . '">';
+                $_ret .= '<' . $_child . ' class="uk-card ' . $_item_container_class . '">';
 
                 // if the profile and/or avatar are allowed, render a header
                 if( $_show_profile || $_show_avatar ) {
 
                     // start the item header
-                    $_ret .= '	<div class="' . $_header_container_class . '">';
+                    $_ret .= '	<div class="uk-card-header ' . $_header_container_class . '">';
+                    $_ret .= '      <div uk-grid>';
 
                 }
 
                 // do we need to show the profile avatar?
                 if( $_show_avatar ) { 
-                    $_ret .= '		<div class="' . $_avatar_container_class . '">';
-                    $_ret .= '			<img class="' . $_avatar_class .'" data-avatar="src" alt="' . esc_attr( $name ) . '" src="' . esc_url( $profimag ) . '">';
+                    $_ret .= '		<div class="uk-width-auto ' . $_avatar_container_class . '">';
+                    $_ret .= '			<img class="' . $_avatar_class .'" data-src="' . esc_url( $profimag ) . '" data-avatar="src" alt="' . esc_attr( $name ) . '" src="' . esc_url( $profimag ) . '" uk-img />';
                     $_ret .= '		</div>';
                 }
 
                 // do we need to show the profile link?
                 if( $_show_profile ) {
-                    $_ret .= '		<div class="' . $_profile_container_class . '">';
-                    $_ret .= '			<h5 class="' . $_profile_class . '" data-user_name="text"><a href="'. esc_url( 'https://twitter.com/' . $profile ) . '" target="_blank">' . $name . '</a></h5>';
+                    $_ret .= '		<div class="uk-width-expand ' . $_profile_container_class . '">';
+                    $_ret .= '			<h3 class="uk-card-title ' . $_profile_class . '" data-user_name="text">';
+                    $_ret .= '              <a href="'. esc_url( 'https://twitter.com/' . $profile ) . '" target="_blank">' . $name . '</a>';
+                    $_ret .= '          </h3>';
                     $_ret .= '		</div>';
                 }
 
@@ -116,12 +119,13 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
                 if( $_show_profile || $_show_avatar ) {
 
                     // end the tweet header
+                    $_ret .= '	    </div>';
                     $_ret .= '	</div>';
                     
                 }
 
                 // start the tweet content
-                $_ret .= '	<div class="' . $_text_container_class . '">';
+                $_ret .= '	<div class="uk-card-body ' . $_text_container_class . '">';
 
                 // are we processing the feed links?
                 if( $_process_links ) {
@@ -138,10 +142,10 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
                 $_ret .= '	</div>';
                 
                 // start the footer
-                $_ret .= '	<div class="' . $_date_container_class . '">';
+                $_ret .= '	<div class="uk-card-footer ' . $_date_container_class . '">';
 
                 // the footer content
-                $_ret .= '		<time class="' . $_date_class . '" data-date="text" data-datetime="datetime" datetime="' . $date . '">';
+                $_ret .= '		<time class="uk-text-meta ' . $_date_class . '" data-date="text" data-datetime="datetime" datetime="' . $date . '">';
                 $_ret .= '			' . $this -> format_the_date( $date );
                 $_ret .= '		</time>';
 
