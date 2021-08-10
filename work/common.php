@@ -50,10 +50,10 @@ spl_autoload_register( function( $_cls ) : void {
 	$_path = KPTF_PATH . '/work/inc/' . $_class . '.php';
 
 	// if we need our custom field
-	if( $_class == 'csf-field-api-token' ) {
+	if( $_class == 'kpf-field-password' ) {
 
 		// set the path
-		$_path = KPTF_PATH . '/work/inc/kptf-token-field.php';
+		$_path = KPTF_PATH . '/work/inc/kptf-field-password.php';
 
 	}
 
@@ -68,6 +68,9 @@ spl_autoload_register( function( $_cls ) : void {
 
 // if this plugin is installed and active
 if( in_array( KPTF_DIRNAME . '/' . KPTF_FILENAME, apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
+
+	// include our field framework
+	include_once( KPTF_PATH .'/vendor/custom-fields/classes/setup.class.php' );
 
 	// enqueue our admin scripts and styles
 	add_action( 'admin_enqueue_scripts', function( ) : void {
@@ -84,7 +87,7 @@ if( in_array( KPTF_DIRNAME . '/' . KPTF_FILENAME, apply_filters( 'active_plugins
 	}, PHP_INT_MAX );  
 
 	// hook into the plugin loaded
-	add_action( 'csf_loaded', function( ) : void {
+	add_action( 'kpf_loaded', function( ) : void {
 
 		// create the settings as well as the menu pages
 		$_settings = new KPTF_Settings( );

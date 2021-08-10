@@ -21,13 +21,13 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
         private function kptf_add_menu( ) : void {
 
             // make sure our field framework actually exists
-            if( class_exists( 'CSF' ) ) {
+            if( class_exists( 'KPF' ) ) {
 
                 // our settings framework id
-                $_settings_id = 'kptf_settings';
+                $_settings_id = 'kptf-settings';
 
                 // create the main options page
-                CSF::createOptions( $_settings_id, array(
+                KPF::createOptions( $_settings_id, array(
                     'menu_title' => __( 'Twitter Feed' ),
                     'menu_slug'  => 'kptf_settings',
                     'menu_capability' => 'activate_plugins',
@@ -50,7 +50,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                 } );
 
                 // The settings for the plugin
-                CSF::createSection( $_settings_id, 
+                KPF::createSection( $_settings_id, 
                     array(
                         'title'  => __( 'Feed Access Settings' ),
                         'fields' => $this -> kptf_create_feed_settings( ),
@@ -59,7 +59,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                 );
 
                 // the default styling for the front-end output
-                CSF::createSection( $_settings_id, 
+                KPF::createSection( $_settings_id, 
                     array(
                         'title'  => __( 'Feed Display &amp; Styling' ),
                         'fields' => $this -> kptf_create_styling_settings( ),
@@ -67,7 +67,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                 );
 
                 // the documentation "page"
-                CSF::createSection( $_settings_id, 
+                KPF::createSection( $_settings_id, 
                     array(
                         'title'  => __( 'Documentation' ),
                         'fields' => array(
@@ -80,7 +80,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                 );
 
                 // setup and exports "page"
-                CSF::createSection( $_settings_id, 
+                KPF::createSection( $_settings_id, 
                     array(
                         'title'  => __( 'Export/Import Settings' ),
                         'fields' => array(
@@ -159,7 +159,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                     'id' => ( $_in_sc ) ? 'render_container_class' : 'kp_tf_render_container_class',
                     'type' => 'text',
                     'title' => __( 'Container Class(es)' ),
-                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
+                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.<br />Already included class: <code>.uk-container</code>' ),
                 ),
 
                 // header container class
@@ -167,7 +167,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                     'id' => ( $_in_sc ) ? 'render_header_container_class' : 'kp_tf_render_header_container_class',
                     'type' => 'text',
                     'title' => __( 'Header Container Class(es)' ),
-                    'desc' => __( 'Add any extra space-delimited CSS classes you would like. This is only applicable if either the profile or avatar are shown.' ),
+                    'desc' => __( 'Add any extra space-delimited CSS classes you would like. This is only applicable if either the profile or avatar are shown.<br />Already included class: <code>.uk-card-header</code>' ),
                 ),
 
                 // item container class
@@ -175,7 +175,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                     'id' => ( $_in_sc ) ? 'render_item_container_class' : 'kp_tf_render_item_container_class',
                     'type' => 'text',
                     'title' => __( 'Item Container Class(es)' ),
-                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
+                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.<br />Already included class: <code>.uk-card</code>' ),
                 ),
 
                 // profile container class (if allowed)
@@ -183,7 +183,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                     'id' => ( $_in_sc ) ? 'render_profile_container_class' : 'kp_tf_render_profile_container_class',
                     'type' => 'text',
                     'title' => __( 'Profile Container Class(es)' ),
-                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
+                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.<br />Already included class: <code>.uk-width-expand</code>' ),
                     'dependency' => array( ( $_in_sc ) ? 'render_show_profile' : 'kp_tf_render_show_profile', '==', true ),
                 ),
 
@@ -192,7 +192,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                     'id' => ( $_in_sc ) ? 'render_profile_class' : 'kp_tf_render_profile_class',
                     'type' => 'text',
                     'title' => __( 'Profile Class(es)' ),
-                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
+                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.<br />Already included class: <code>.uk-card-title</code>' ),
                     'dependency' => array( ( $_in_sc ) ? 'render_show_profile' : 'kp_tf_render_show_profile', '==', true ),
                 ),
 
@@ -201,7 +201,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                     'id' => ( $_in_sc ) ? 'render_avatar_container_class' : 'kp_tf_render_avatar_container_class',
                     'type' => 'text',
                     'title' => __( 'Avatar Container Class(es)' ),
-                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
+                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.<br />Already included class: <code>.uk-width-auto</code>' ),
                     'dependency' => array( ( $_in_sc ) ? 'render_show_avatar' : 'kp_tf_render_show_avatar', '==', true ),
                 ),
 
@@ -210,7 +210,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                     'id' => ( $_in_sc ) ? 'render_avatar_class' : 'kp_tf_render_avatar_class',
                     'type' => 'text',
                     'title' => __( 'Avatar Class(es)' ),
-                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
+                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.<br />Already included class: <code>.uk-img</code>' ),
                     'dependency' => array( ( $_in_sc ) ? 'render_show_avatar' : 'kp_tf_render_show_avatar', '==', true ),
                 ),
 
@@ -219,7 +219,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                     'id' => ( $_in_sc ) ? 'render_text_container_class' : 'kp_tf_render_text_container_class',
                     'type' => 'text',
                     'title' => __( 'Tweet Text Class(es)' ),
-                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
+                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.<br />Already included class: <code>.uk-card-body</code>' ),
                 ),
 
                 // tweet date container class
@@ -227,7 +227,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                     'id' => ( $_in_sc ) ? 'render_date_container_class' : 'kp_tf_render_date_container_class',
                     'type' => 'text',
                     'title' => __( 'Date Container Class(es)' ),
-                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
+                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.<br />Already included class: <code>.uk-card-footer</code>' ),
                 ),
 
                 // tweet date class
@@ -235,7 +235,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                     'id' => ( $_in_sc ) ? 'render_date_class' : 'kp_tf_render_date_class',
                     'type' => 'text',
                     'title' => __( 'Date Class(es)' ),
-                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.' ),
+                    'desc' => __( 'Add any extra space-delimited CSS classes you would like.<br />Already included class: <code>.uk-text-meta</code>' ),
                 ),
                 
             );
@@ -289,10 +289,11 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                 // API Access Secret
                 array(
                     'id' => 'kp_tf_bearer_token',
-                    'type' => 'api_token',
+                    'type' => 'password',
+                    'key' => 'KevinPirnie1975',
+                    'secret' => 'KevinPirnie1975',
                     'title' => __( 'Bearer Token' ),
                     'desc' => __( 'Please be very careful inputting this, while we will make every effort to encrypt this while storing it in your sites database, nothing is fool proof.' ),
-                    'sanitize' => array( $this, 'enc_token' ),
                 ),                
 
                 // user profile to pull
@@ -315,14 +316,6 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                 ),
 
             );
-
-        }
-
-        // sanitization function for the api_token field
-        public function enc_token( $_val ) : string {
-
-            // return the encrypted string
-            return KPTF_Common::kp_encrypt( $_val );
 
         }
 

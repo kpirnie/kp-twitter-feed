@@ -16,7 +16,7 @@ if( ! class_exists( 'KPTF_Shortcoder' ) ) {
             $_sc_prefix = 'kp_tf_shortcodes';
 
             // create the shortcoder
-            CSF::createShortcoder( $_sc_prefix, array(
+            KPF::createShortcoder( $_sc_prefix, array(
                 'gutenberg' => array(
                     'title' => __( 'Twitter Feed Shortcodes' ),
                     'description' => __( 'Select and insert the Twitter Feed shortcodes' ),
@@ -25,7 +25,7 @@ if( ! class_exists( 'KPTF_Shortcoder' ) ) {
                 'button_title' => __( 'Add Twitter Feed Shortcodes' ),
             ) );
 
-            CSF::createSection( $_sc_prefix, array(
+            KPF::createSection( $_sc_prefix, array(
                 'title'     => __( 'Display Feed' ),
                 'view'      => 'normal',
                 'shortcode' => 'kptf_display_feed',

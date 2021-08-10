@@ -75,7 +75,7 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
             }
 
             // wrap our feed, and inject the class from our arguments
-            $_ret .= '<' . $_parent . ' class="' . $_container_class . '">';
+            $_ret .= '<' . $_parent . ' class="uk-container ' . $_container_class . '">';
 
             // loop over the items
             for ( $i = 0; $i < $_tCt; ++ $i ) {
@@ -102,7 +102,7 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
                 // do we need to show the profile avatar?
                 if( $_show_avatar ) { 
                     $_ret .= '		<div class="uk-width-auto ' . $_avatar_container_class . '">';
-                    $_ret .= '			<img class="' . $_avatar_class .'" data-src="' . esc_url( $profimag ) . '" data-avatar="src" alt="' . esc_attr( $name ) . '" src="' . esc_url( $profimag ) . '" uk-img />';
+                    $_ret .= '			<img class="uk-img ' . $_avatar_class .'" data-src="' . esc_url( $profimag ) . '" data-avatar="src" alt="' . esc_attr( $name ) . '" src="' . esc_url( $profimag ) . '" uk-img />';
                     $_ret .= '		</div>';
                 }
 

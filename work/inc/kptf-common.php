@@ -125,7 +125,7 @@ if( ! class_exists( 'KPTF_Common' ) ) {
         public static function get_the_option( string $_name ) {
 
             // hold the option we're going to return
-            $_opt = get_option( 'kptf_settings' );
+            $_opt = get_option( 'kptf-settings' );
 
             // return the options value
             return ( $_opt['kp_tf_' . $_name] ) ?? null;
@@ -168,6 +168,25 @@ if( ! class_exists( 'KPTF_Common' ) ) {
 
             // attempt to clear the opcache
             opcache_reset( );
+
+        }
+
+        public static function debug( $_what, $_write = false, $_exit = false ) : void {
+
+            if(!$_write) {
+                echo '<textarea style="width:100% !important;" rows="20">';
+                var_dump($_what);
+                echo '</textarea>';
+            } else {
+
+                file_put_contents( dirname( KPTF_PATH ) . '/log.txt', $_what );
+
+            }
+
+
+            if( $_exit ){
+                exit;
+            }
 
         }
 

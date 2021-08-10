@@ -71,7 +71,6 @@ No.  This is meant as a read-only display of a users timeline.  While all usage 
 
 = 2.0.01 =
 * Replace field framework
-* Implement v2 api in addition to existing v1.1
 * Implement additional CSS config for feed display, and modify shortcode accordingly
 * Implement true uninstall
 * Force minimum PHP 7.3
