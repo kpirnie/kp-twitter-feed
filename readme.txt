@@ -63,9 +63,8 @@ No.  This is meant as a read-only display of a users timeline.  While all usage 
 == Screenshots ==
  
 1. Settings
-2. widget
-3. shortcode
-4. Generic Display
+2. Shortcode
+3. Generic Display
 
 == Changelog ==
 

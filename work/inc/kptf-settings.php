@@ -118,7 +118,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
                         'fields' => array(
                             array(
                                 'type' => 'content',
-                                'content' => '<h1>Documentation Goes Here!</h1>'//file_get_contents( WPSH_PATH . '/work/doc.php' )
+                                'content' => $this -> kptf_pull_doc( ),
                             )
                         ),
                     )
@@ -141,12 +141,55 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
         }
 
         /** 
+         * kptf_pull_doc
+         * 
+         * The method is responsible for pulling in the documentation
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Twitter Feed Puller Plugin
+         * 
+         * @return string Returns the rendered documentation
+         * 
+        */
+        private function kptf_pull_doc( ) : string {
+
+            // hold the return
+            $_ret = '';
+
+            // setup the path
+            $_path = KPTF_PATH . "/work/doc.php";
+
+            // if the file exists
+            if( is_readable( $_path ) ) {
+
+                // start the output buffer
+                ob_start( );
+                
+                // include the doc file
+                include $_path;
+                
+                // include the documentation
+                $_ret = ob_get_contents();
+                
+                // clean and end the output buffer
+                ob_end_clean( );
+
+            }
+
+            // return it
+            return $_ret;
+
+        }
+
+        /** 
          * kptf_create_styling_settings
          * 
          * The method is responsible for adding the settings
          * 
          * @since 7.3
-         * @access public
+         * @access private
          * @author Kevin Pirnie <me@kpirnie.com>
          * @package Kevin's Twitter Feed Puller Plugin
          * 
@@ -348,45 +391,7 @@ if( ! class_exists( 'KPTF_Settings' ) ) {
             // return an array of our settings
             return array(
 
-                /*
-                // API Key
-                array(
-                    'id' => 'kp_tf_api_key',
-                    'type' => 'text',
-                    'title' => __( 'API Key' ),
-                    'desc' => __( 'Please be very careful inputting this, while we will make every effort to encrypt this while storing it in your sites database, nothing is fool proof.' ),
-                    'attributes' => array( 'type' => 'password' ),
-                ),
-
-                // API Secret
-                array(
-                    'id' => 'kp_tf_api_secret',
-                    'type' => 'text',
-                    'title' => __( 'API Secret' ),
-                    'desc' => __( 'Please be very careful inputting this, while we will make every effort to encrypt this while storing it in your sites database, nothing is fool proof.' ),
-                    'attributes' => array( 'type' => 'password' ),
-                ),
-                
-                // API Access Token
-                array(
-                    'id' => 'kp_tf_access_token',
-                    'type' => 'text',
-                    'title' => __( 'Access Token' ),
-                    'desc' => __( 'Please be very careful inputting this, while we will make every effort to encrypt this while storing it in your sites database, nothing is fool proof.' ),
-                    'attributes' => array( 'type' => 'password' ),
-                ),
-                
-                // API Access Secret
-                array(
-                    'id' => 'kp_tf_access_secret',
-                    'type' => 'text',
-                    'title' => __( 'Access Secret' ),
-                    'desc' => __( 'Please be very careful inputting this, while we will make every effort to encrypt this while storing it in your sites database, nothing is fool proof.' ),
-                    'attributes' => array( 'type' => 'password' ),
-                ),
-                */
-
-                // API Access Secret
+                // API Bearer Token
                 array(
                     'id' => 'kp_tf_bearer_token',
                     'type' => 'text',
