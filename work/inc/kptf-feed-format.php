@@ -108,8 +108,6 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
 
             }
 
-            var_dump($_render_type);
-
             // wrap our feed, and inject the class from our arguments
             $_ret .= '<' . $_parent . ' class="uk-container ' . $_container_class . '">';
 
