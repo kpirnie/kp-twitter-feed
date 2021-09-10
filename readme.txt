@@ -22,7 +22,7 @@ Contributors: kevp75
 Donate link: https://paypal.me/kevinpirnie
 Tags: twitter, twitter feed, twitter feed puller
 Requires at least: 5.5
-Tested up to: 5.8
+Tested up to: 5.8.1
 Requires PHP: 7.3
 Stable tag: 2.0.01
 License: GPLv3

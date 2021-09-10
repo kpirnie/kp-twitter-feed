@@ -1,12 +1,38 @@
 <?php
+/** 
+ * Twitter Feed Puller
+ * 
+ * Sets up the feed pulling
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Twitter Feed Puller Plugin
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // make sure the class doesn't already exist
 if( ! class_exists( 'KPTF_Feed_Puller' ) ) {
 
-    // the settings class
+    /** 
+     * Class KPTF_Feed_Puller
+     * 
+     * The class to pull the remote feed
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Twitter Feed Puller Plugin
+     * 
+     * @property string $_endpoint The feeds API endpoint
+     * @property string $_user_profile The user profile to pull
+     * @property string $_bearer_token The bearer token that gives us permission to pull a feed
+     * @property int $_post_count The count of posts
+     * @property int $_cache_length The number of seconds to cache the feed
+     * 
+    */
     class KPTF_Feed_Puller {
 
         // Let's setup our internal properties
@@ -48,8 +74,23 @@ if( ! class_exists( 'KPTF_Feed_Puller' ) ) {
 
         }
 
-        // pull our feed
-        public function get_the_feed( $_count = 5, $_account = 'kevin_pirnie' ) : array {
+        /** 
+         * get_the_feed
+         * 
+         * The method is responsible for pulling the feed
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Twitter Feed Puller Plugin
+         * 
+         * @param int $_count How many tweets should be "pulled"
+         * @param string $_account The name of the account to be pulled
+         * 
+         * @return array Returns an array of the data returned
+         * 
+        */
+        public function get_the_feed( int $_count = 5, string $_account = 'kevin_pirnie' ) : array {
 
             // set the local count variable
             $this -> _post_count = $_count;
@@ -100,7 +141,19 @@ if( ! class_exists( 'KPTF_Feed_Puller' ) ) {
 
         }
 
-        // do the actual pull here
+        /** 
+         * pull_the_feed
+         * 
+         * The method is responsible for pulling the feed
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Twitter Feed Puller Plugin
+         * 
+         * @return array Returns an array of the data returned
+         * 
+        */
         private function pull_the_feed( ) : array {
 
             // setup the endpoint URL
@@ -113,7 +166,7 @@ if( ! class_exists( 'KPTF_Feed_Puller' ) ) {
             $_params = array( 
                 'sslverify' => false, 
                 'headers' => array( 
-                    'Authorization' => 'Bearer ' . KPTF_Common::kp_decrypt( $this -> _bearer_token ), 
+                    'Authorization' => 'Bearer ' . $this -> _bearer_token, 
                     'Accept' => 'application/json'
                 ),
             );

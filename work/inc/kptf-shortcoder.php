@@ -1,22 +1,54 @@
 <?php
+/** 
+ * Twitter Feed Shortcoder
+ * 
+ * Sets up the feed shortcoder
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Twitter Feed Puller Plugin
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // make sure the class doesn't already exist
 if( ! class_exists( 'KPTF_Shortcoder' ) ) {
 
-    // our shortcoder class
+    /** 
+     * Class KPTF_Shortcoder
+     * 
+     * The class to create the shortcoder
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Twitter Feed Puller Plugin
+     * 
+    */
     class KPTF_Shortcoder {
 
-        // publicly build out our shortcoder
+        /** 
+         * kp_tf_shortcoder
+         * 
+         * The method is responsible for adding the settings for the shortcoder
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Twitter Feed Puller Plugin
+         * 
+         * @return void This method does not return anything
+         * 
+        */
         public function kp_tf_shortcoder( ) : void {
 
             // setup the shortcode prefix
             $_sc_prefix = 'kp_tf_shortcodes';
 
             // create the shortcoder
-            CSF::createShortcoder( $_sc_prefix, array(
+            KPF::createShortcoder( $_sc_prefix, array(
                 'gutenberg' => array(
                     'title' => __( 'Twitter Feed Shortcodes' ),
                     'description' => __( 'Select and insert the Twitter Feed shortcodes' ),
@@ -25,7 +57,8 @@ if( ! class_exists( 'KPTF_Shortcoder' ) ) {
                 'button_title' => __( 'Add Twitter Feed Shortcodes' ),
             ) );
 
-            CSF::createSection( $_sc_prefix, array(
+            // create the section
+            KPF::createSection( $_sc_prefix, array(
                 'title'     => __( 'Display Feed' ),
                 'view'      => 'normal',
                 'shortcode' => 'kptf_display_feed',
@@ -34,11 +67,31 @@ if( ! class_exists( 'KPTF_Shortcoder' ) ) {
 
         }
 
-        // publicly render the shortcode
+        /** 
+         * kp_tf_render_shortcode
+         * 
+         * The method is responsible for adding the shortcoder
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Twitter Feed Puller Plugin
+         * 
+         * @return void This method does not return anything
+         * 
+        */
         public function kp_tf_render_shortcode( ) : void {
 
             // add the shortcode for rendering in the front-end content
             add_shortcode( 'kptf_display_feed', function( $_args ) : void {
+
+                // if the arguments are NOT an array
+                if( ! is_array( $_args ) ) {
+
+                    // force it to be an empty one
+                    $_args = array( );
+
+                }
 
                 // return the static feed renderer
                 echo KPTF_Common::render_the_feed( $_args );
@@ -47,7 +100,19 @@ if( ! class_exists( 'KPTF_Shortcoder' ) ) {
 
         }
 
-        // get the settings we'll need to use for this
+        /** 
+         * kptf_cs_settings
+         * 
+         * The method is responsible for adding the shortcoder
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Twitter Feed Puller Plugin
+         * 
+         * @return array Returns an array of the settings used for the shortcode selector
+         * 
+        */
         private function kptf_cs_settings( ) : array {
 
             // hold the return array

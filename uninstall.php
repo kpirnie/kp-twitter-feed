@@ -1,4 +1,14 @@
 <?php
+/** 
+ * Plugin Uninstaller
+ * 
+ * Uninstall the settings
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Twitter Feed Puller Plugin
+ * 
+*/
 
 // make sure we're actually supposed to be doing this
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) || ! WP_UNINSTALL_PLUGIN ||
@@ -6,15 +16,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) || ! WP_UNINSTALL_PLUGIN ||
 	exit;
 }
 
-// remove our settings
-unregister_setting( 'kp_cspgen_settings_group', 'kp_cspgen_settings_name' );
+// our settings framework id
+$_settings_id = 'kptf-settings';
 
 // delete the option
-delete_option( 'kp_cspgen_settings_name' );
-
-// remove the CPT
-unregister_post_type( 'kcp_csp' );
-
-// remove the post for the CSP
-global $wpdb;
-$wpdb -> query( "DELETE FROM {$wpdb->posts} WHERE `post_type` = 'kcp_csp'" );
+delete_option( $_settings_id );

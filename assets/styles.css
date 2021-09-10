@@ -1,18 +1,18 @@
-.csf-nav-background, .csf-tab-item, .csf-theme-dark .csf-nav ul li a,
-.csf-theme-dark .csf-header-inner, .csf-theme-dark .csf-footer {
+.kpf-nav-background, .kpf-tab-item, .kpf-theme-dark .kpf-nav ul li a,
+.kpf-theme-dark .kpf-header-inner, .kpf-theme-dark .kpf-footer {
     background: #01123c !important;
 }
-.csf-save, .csf-tab-expanded, .csf-nav ul li a.csf-active, .csf-theme-dark .csf-search input,
-.csf-theme-dark .csf-expand-all {
+.kpf-save, .kpf-tab-expanded, .kpf-nav ul li a.kpf-active, .kpf-theme-dark .kpf-search input,
+.kpf-theme-dark .kpf-expand-all {
     background: #2d7696 !important;
 }
-.csf-theme-dark .csf-header-inner h1 small {
+.kpf-theme-dark .kpf-header-inner h1 small {
     color: #2d7696 !important;
 }
-.csf-theme-dark .csf-search input, .csf-theme-dark .csf-search input::placeholder {
+.kpf-theme-dark .kpf-search input, .kpf-theme-dark .kpf-search input::placeholder {
     color:#fff !important;
 }
-.csf-field-api_token input {
+.kpf-field-password input {
     width: 50%;
     max-width: 100%;
     margin: 0;

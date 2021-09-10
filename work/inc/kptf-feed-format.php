@@ -1,15 +1,49 @@
 <?php
+/** 
+ * Twitter Feed Format
+ * 
+ * Sets up the feed rendering format
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Twitter Feed Puller Plugin
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // make sure the class doesn't already exist
 if( ! class_exists( 'KPTF_Feed_Format' ) ) {
 
-    // the feed formatter class
+    /** 
+     * Class KPTF_Feed_Format
+     * 
+     * The class to format the returned feed
+     * 
+     * @since 7.3
+     * @access public
+     * @author Kevin Pirnie <me@kpirnie.com>
+     * @package Kevin's Twitter Feed Puller Plugin
+     * 
+    */
     class KPTF_Feed_Format {
 
-        // the actual feed renderer
+        /** 
+         * kptf_render_feed
+         * 
+         * The method is responsible for rendering the feed
+         * 
+         * @since 7.3
+         * @access public
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Twitter Feed Puller Plugin
+         * 
+         * @param array $_args The arguments necessary for pulling and rendering the feed
+         * 
+         * @return string Returns the rendered HTML feed
+         * 
+        */
         public function kptf_render_feed( array $_args = array( ) ) : string {
 
             // hold the returnable string
@@ -74,8 +108,10 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
 
             }
 
+            var_dump($_render_type);
+
             // wrap our feed, and inject the class from our arguments
-            $_ret .= '<' . $_parent . ' class="' . $_container_class . '">';
+            $_ret .= '<' . $_parent . ' class="uk-container ' . $_container_class . '">';
 
             // loop over the items
             for ( $i = 0; $i < $_tCt; ++ $i ) {
@@ -100,9 +136,9 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
                 }
 
                 // do we need to show the profile avatar?
-                if( $_show_avatar ) { 
+                if( $_show_avatar && $_show_profile ) { 
                     $_ret .= '		<div class="uk-width-auto ' . $_avatar_container_class . '">';
-                    $_ret .= '			<img class="' . $_avatar_class .'" data-src="' . esc_url( $profimag ) . '" data-avatar="src" alt="' . esc_attr( $name ) . '" src="' . esc_url( $profimag ) . '" uk-img />';
+                    $_ret .= '			<img class="uk-img ' . $_avatar_class .'" data-src="' . esc_url( $profimag ) . '" data-avatar="src" alt="' . esc_attr( $name ) . '" src="' . esc_url( $profimag ) . '" uk-img />';
                     $_ret .= '		</div>';
                 }
 
@@ -168,7 +204,21 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
 
         }
 
-        // format the links in twitter style
+        /** 
+         * format_links
+         * 
+         * The method is responsible for formatting twitter based links
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Twitter Feed Puller Plugin
+         * 
+         * @param string $_str The string to format
+         * 
+         * @return string Returns the rendered link
+         * 
+        */
         private function format_links( string $_str ) : string {
 
             // hold our return, defaulted as the original string in case it cannot be processed
@@ -188,7 +238,21 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
 
         }
 
-        // format the post item date
+        /** 
+         * format_the_date
+         * 
+         * The method is responsible for formatting twitter based dates
+         * 
+         * @since 7.3
+         * @access private
+         * @author Kevin Pirnie <me@kpirnie.com>
+         * @package Kevin's Twitter Feed Puller Plugin
+         * 
+         * @param string $_str The string to format
+         * 
+         * @return string Returns the formatted date
+         * 
+        */
         private function format_the_date( string $_str ) : string {
 
             // hold our returnable string, default to the original incase it cannot be processed
@@ -215,6 +279,9 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
 			// hold our weeks
 			$week = $day * 7;
 
+            // default
+            $_ret = _( "over a year ago" );
+
 			// if we're numeric and greater than 0...  format the string!
 			if( is_numeric( $d ) && $d > 0 ) {
 				if( $d < 3 ) $_ret = _( "right now" );
@@ -225,7 +292,6 @@ if( ! class_exists( 'KPTF_Feed_Format' ) ) {
 				if( $d < $day ) $_ret = _( floor( $d / $hour ) . " hours ago" );
 				if( $d > $day && $d < $day * 2 ) $_ret = _( "yesterday" );
 				if( $d < $day * 365 ) $_ret = _( floor( $d / $day ) . " days ago" );
-				$_ret = _( "over a year ago" );
 			}
 
             // return the formatted string

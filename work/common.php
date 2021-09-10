@@ -1,7 +1,17 @@
 <?php
+/** 
+ * Twitter Feed Plugin Common
+ * 
+ * Sets up the commonality for the plugin
+ * 
+ * @since 7.3
+ * @author Kevin Pirnie <me@kpirnie.com>
+ * @package Kevin's Twitter Feed Puller Plugin
+ * 
+*/
 
 // We don't want to allow direct access to this
-defined( 'ABSPATH' ) OR die( 'No direct script access allowed' );
+defined( 'ABSPATH' ) || die( 'No direct script access allowed' );
 
 // Plugin Activation
 register_activation_hook( KPTF_DIRNAME . '/' . KPTF_FILENAME, function( $_network ) : void {
@@ -49,19 +59,11 @@ spl_autoload_register( function( $_cls ) : void {
 	// set the class file path
 	$_path = KPTF_PATH . '/work/inc/' . $_class . '.php';
 
-	// if we need our custom field
-	if( $_class == 'csf-field-api-token' ) {
-
-		// set the path
-		$_path = KPTF_PATH . '/work/inc/kptf-token-field.php';
-
-	}
-
 	// if the file exists
-	if( file_exists( $_path ) ) {
+	if( is_readable( $_path ) ) {
 
 		// include it once
-		include_once( $_path );
+		include $_path;
 	}
 
 } );
@@ -69,7 +71,10 @@ spl_autoload_register( function( $_cls ) : void {
 // if this plugin is installed and active
 if( in_array( KPTF_DIRNAME . '/' . KPTF_FILENAME, apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
 
-	// enqueue our admin scripts and styles
+	// include our field framework
+	include_once( KPTF_PATH .'/vendor/custom-fields/classes/setup.class.php' );
+
+	// hook into the backend script queue
 	add_action( 'admin_enqueue_scripts', function( ) : void {
 
 		// make sure all the media stuff is fired off
@@ -83,8 +88,25 @@ if( in_array( KPTF_DIRNAME . '/' . KPTF_FILENAME, apply_filters( 'active_plugins
 
 	}, PHP_INT_MAX );  
 
-	// hook into the plugin loaded
-	add_action( 'csf_loaded', function( ) : void {
+	// hook into the frontend script queue
+	add_action( 'wp_enqueue_scripts', function( ) {
+
+		// fire up the common class
+		$_common = new KPTF_Common( );
+
+		// enqueue uikit if necessary
+		$_common -> kptf_enqueue_uikit( );
+
+		// enqueue the inline CSS
+		$_common -> kp_tf_enqueue_inline( );
+
+		// clean it up
+		unset( $_common );
+
+	}, PHP_INT_MAX );
+
+	// hook into the field framework loaded
+	add_action( 'kpf_loaded', function( ) : void {
 
 		// create the settings as well as the menu pages
 		$_settings = new KPTF_Settings( );
